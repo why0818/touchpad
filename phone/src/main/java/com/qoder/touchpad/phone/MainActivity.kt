@@ -18,6 +18,7 @@ import android.text.TextWatcher
 import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
@@ -58,6 +59,12 @@ class MainActivity : Activity() {
     private var lastSentText: String? = null
 
     private var settingsExpanded = true
+    private var landscapeMode = 0 // 0=触摸板右侧（默认）, 1=触摸板左侧, 2=全屏
+    private var leftPane: View? = null
+    private var rightPane: View? = null
+    private var layoutFiveDone = false
+    private var layoutTenDone = false
+    private var layoutGestureConsuming = false
     private var keyboardVisible = false
     private var imeVisible = false
     private var statusMessage = "未连接"
@@ -231,6 +238,8 @@ class MainActivity : Activity() {
         sensSeek = findViewById(R.id.sensSeek)
         sensValue = findViewById(R.id.sensValue)
         touchpad = findViewById(R.id.touchpad)
+        leftPane = findViewById(R.id.leftPane)
+        rightPane = findViewById(R.id.rightPane)
 
         keyboardBtn = findViewById(R.id.keyboardBtn)
         keyboardPanel = findViewById(R.id.keyboardPanel)
@@ -495,9 +504,112 @@ class MainActivity : Activity() {
 
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val compact = keyboardVisible && landscape
-        // 横屏键盘模式：隐藏左侧控制区与说明文字，把空间全部留给键盘面板，避免被系统键盘遮挡
-        findViewById<View?>(R.id.leftPane)?.visibility = if (compact) View.GONE else View.VISIBLE
         findViewById<View?>(R.id.keyboardHeader)?.visibility = if (compact) View.GONE else View.VISIBLE
+        applyLandscapeMode()
+    }
+
+    private fun applyLandscapeMode() {
+        if (resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return
+        val left = leftPane ?: return
+        val right = rightPane ?: return
+        val parent = left.parent as? LinearLayout ?: return
+        val d = resources.displayMetrics.density
+        val gap = (10 * d).toInt()
+
+        val full = keyboardVisible || landscapeMode == 2
+        if (full) {
+            left.visibility = View.GONE
+            right.visibility = View.VISIBLE
+            val lp = (right.layoutParams as? LinearLayout.LayoutParams)
+                ?: LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT)
+            lp.width = 0
+            lp.height = LinearLayout.LayoutParams.MATCH_PARENT
+            lp.weight = 1f
+            lp.marginStart = 0
+            lp.marginEnd = 0
+            right.layoutParams = lp
+            return
+        }
+
+        left.visibility = View.VISIBLE
+        right.visibility = View.VISIBLE
+        val leftOnRight = landscapeMode == 1
+        val first = if (leftOnRight) right else left
+        val second = if (leftOnRight) left else right
+        if (parent.indexOfChild(first) != 0 || parent.indexOfChild(second) != 1) {
+            parent.removeView(first)
+            parent.removeView(second)
+            parent.addView(first, 0)
+            parent.addView(second, 1)
+        }
+
+        val leftLp = (left.layoutParams as? LinearLayout.LayoutParams)
+            ?: LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT)
+        val rightLp = (right.layoutParams as? LinearLayout.LayoutParams)
+            ?: LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT)
+        leftLp.width = 0
+        leftLp.height = LinearLayout.LayoutParams.MATCH_PARENT
+        leftLp.weight = 0.3f
+        leftLp.marginStart = 0
+        leftLp.marginEnd = if (leftOnRight) 0 else 0
+        rightLp.width = 0
+        rightLp.height = LinearLayout.LayoutParams.MATCH_PARENT
+        rightLp.weight = 0.7f
+        rightLp.marginStart = if (leftOnRight) 0 else gap
+        rightLp.marginEnd = if (leftOnRight) gap else 0
+        left.layoutParams = leftLp
+        right.layoutParams = rightLp
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (!landscape) return super.dispatchTouchEvent(ev)
+        val action = ev.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) {
+            layoutFiveDone = false
+            layoutTenDone = false
+            layoutGestureConsuming = false
+        }
+        if (layoutGestureConsuming) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                layoutGestureConsuming = false
+                layoutFiveDone = false
+                layoutTenDone = false
+            } else if (!layoutTenDone && ev.pointerCount >= 10) {
+                layoutTenDone = true
+                landscapeMode = if (landscapeMode == 2) 0 else 2
+                cancelTouchAndApply()
+            }
+            return true
+        }
+        if (touchpad.visibility == View.VISIBLE &&
+            (action == MotionEvent.ACTION_POINTER_DOWN || action == MotionEvent.ACTION_MOVE)
+        ) {
+            val count = ev.pointerCount
+            if (count >= 5 && !layoutFiveDone) {
+                layoutFiveDone = true
+                var sumX = 0f
+                for (i in 0 until count) sumX += ev.getX(i)
+                val avgX = sumX / count
+                val width = resources.displayMetrics.widthPixels
+                landscapeMode = if (avgX < width / 2f) 1 else 0
+                cancelTouchAndApply()
+                return true
+            }
+            if (count >= 10 && !layoutTenDone) {
+                layoutTenDone = true
+                landscapeMode = if (landscapeMode == 2) 0 else 2
+                cancelTouchAndApply()
+                return true
+            }
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun cancelTouchAndApply() {
+        layoutGestureConsuming = true
+        touchpad.reset()
+        applyLandscapeMode()
     }
 
     private fun setKeyboardPanelVisible(show: Boolean) {

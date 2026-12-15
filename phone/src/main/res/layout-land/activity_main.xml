@@ -24,13 +24,11 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -42,9 +40,11 @@
                         android:drawableTint="?attr/cAccent"
                         android:gravity="center_vertical"
                         android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:singleLine="true"
                         android:text="Touchpad"
                         android:textColor="?attr/cTextPrimary"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -65,41 +65,49 @@
                         android:textSize="10sp" />
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/keyboardBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="34dp"
-                    android:layout_marginStart="5dp"
-                    android:background="@drawable/btn_secondary"
-                    android:drawableStart="@drawable/ic_keyboard"
-                    android:drawablePadding="4dp"
-                    android:drawableTint="?attr/cTextPrimary"
-                    android:gravity="center"
-                    android:minWidth="0dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="键盘"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="12sp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/connectBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="34dp"
-                    android:layout_marginStart="5dp"
-                    android:background="@drawable/btn_primary"
-                    android:drawableStart="@drawable/ic_connect"
-                    android:drawablePadding="4dp"
-                    android:drawableTint="?attr/cOnAccent"
-                    android:gravity="center"
-                    android:minWidth="0dp"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:text="连接"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cOnAccent"
-                    android:textSize="12sp" />
+                    <Button
+                        android:id="@+id/keyboardBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_secondary"
+                        android:drawableStart="@drawable/ic_keyboard"
+                        android:drawablePadding="4dp"
+                        android:drawableTint="?attr/cTextPrimary"
+                        android:gravity="center"
+                        android:minWidth="0dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:text="键盘"
+                        android:textAllCaps="false"
+                        android:textColor="?attr/cTextPrimary"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/connectBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="32dp"
+                        android:layout_marginStart="5dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_primary"
+                        android:drawableStart="@drawable/ic_connect"
+                        android:drawablePadding="4dp"
+                        android:drawableTint="?attr/cOnAccent"
+                        android:gravity="center"
+                        android:minWidth="0dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:text="连接"
+                        android:textAllCaps="false"
+                        android:textColor="?attr/cOnAccent"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- 连接设置卡片（可收起） -->
@@ -167,21 +175,32 @@
                     android:paddingEnd="10dp"
                     android:paddingBottom="9dp">
 
-            <Button
+            <LinearLayout
                 android:id="@+id/themeBtn"
                 android:layout_width="match_parent"
                 android:layout_height="30dp"
                 android:layout_marginBottom="5dp"
                 android:background="@drawable/btn_secondary"
-                android:drawableStart="@drawable/ic_theme"
-                android:drawablePadding="5dp"
-                android:drawableTint="?attr/cTextPrimary"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
-                android:minWidth="0dp"
-                android:text="切换深浅色"
-                android:textAllCaps="false"
-                android:textColor="?attr/cTextPrimary"
-                android:textSize="11sp" />
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_theme"
+                    android:tint="?attr/cTextPrimary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="切换主题"
+                    android:textColor="?attr/cTextPrimary"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -410,6 +429,7 @@
 
     <!-- 右侧触摸板/键盘区 -->
     <LinearLayout
+        android:id="@+id/rightPane"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="10dp"
