@@ -83,6 +83,7 @@ class MouseAccessibilityService : AccessibilityService() {
     private var scrollInFlight = false
     private var scrollAccumDp = 0f
     private var scrollAccumXDp = 0f
+    private var lastZoomAt = 0L
 
     private var dragActive = false      // 手机端已按下（DN 已收到，UP 未收到）
     private var dragStarted = false     // 初始按压手势已注入
@@ -428,7 +429,51 @@ class MouseAccessibilityService : AccessibilityService() {
                 val direction = parts.getOrNull(2)?.uppercase() ?: return
                 handleMultiFingerGesture(fingers, direction)
             }
+            "Z" -> {
+                val dir = parts.getOrNull(1)?.uppercase() ?: return
+                performZoom(dir == "I")
+            }
         }
+    }
+
+    /** 双指捏合/张开：在屏幕中心注入双指缩放手势 */
+    private fun performZoom(zoomIn: Boolean) {
+        val now = System.currentTimeMillis()
+        if (now - lastZoomAt < 120L) return
+        val cx = screenW / 2f
+        val cy = screenH / 2f
+        val far = minOf(screenW, screenH) * 0.2f
+        val near = far * 0.42f
+        val startOffset = if (zoomIn) near else far
+        val endOffset = if (zoomIn) far else near
+        val duration = 260L
+        val path1 = Path().apply {
+            moveTo(cx, cy - startOffset)
+            lineTo(cx, cy - endOffset)
+        }
+        val path2 = Path().apply {
+            moveTo(cx, cy + startOffset)
+            lineTo(cx, cy + endOffset)
+        }
+        val ok = try {
+            dispatchGesture(
+                GestureDescription.Builder()
+                    .addStroke(StrokeDescription(path1, 0, duration))
+                    .addStroke(StrokeDescription(path2, 0, duration))
+                    .build(),
+                null,
+                null
+            )
+        } catch (e: Exception) {
+            AppLog.w("Gesture", "双指缩放手势派发异常", e)
+            false
+        }
+        if (!ok) {
+            AppLog.w("Gesture", "双指缩放手势派发失败")
+            return
+        }
+        lastZoomAt = now
+        AppLog.i("Gesture", if (zoomIn) "双指放大" else "双指缩小")
     }
 
     private fun handleMultiFingerGesture(fingers: Int, direction: String) {

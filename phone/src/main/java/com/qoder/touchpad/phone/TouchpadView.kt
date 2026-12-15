@@ -29,11 +29,12 @@ class TouchpadView @JvmOverloads constructor(
         fun onDragDown()
         fun onDragUp()
         fun onMultiFingerGesture(fingers: Int, direction: String)
+        fun onPinch(zoomIn: Boolean)
     }
 
     var listener: Listener? = null
 
-    private enum class Mode { IDLE, UNDECIDED, MOVE, SCROLL, DRAG, GESTURE, GESTURE_DONE, IGNORE }
+    private enum class Mode { IDLE, UNDECIDED, MOVE, SCROLL, PINCH, DRAG, GESTURE, GESTURE_DONE, IGNORE }
 
     private var mode = Mode.IDLE
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
@@ -51,6 +52,8 @@ class TouchpadView @JvmOverloads constructor(
     private var gestureStartX = 0f
     private var gestureStartY = 0f
     private var gesturePointers = 0
+    private var pinchStartSpan = 0f
+    private var lastPinchSpan = 0f
 
     // 指针速度平滑与非线性加速（参考触控板设计：慢速精细、快速加速）
     private var lastMoveTimeMs = 0L
@@ -112,6 +115,8 @@ class TouchpadView @JvmOverloads constructor(
         scrollAccum = 0f
         scrollAccumX = 0f
         scrollAccumY = 0f
+        pinchStartSpan = 0f
+        lastPinchSpan = 0f
         resetPointerFilter()
         touchPoints.clear()
         invalidate()
@@ -127,6 +132,13 @@ class TouchpadView @JvmOverloads constructor(
         var sum = 0f
         for (i in 0 until event.pointerCount) sum += event.getX(i)
         return sum / event.pointerCount
+    }
+
+    private fun twoFingerSpan(event: MotionEvent): Float {
+        if (event.pointerCount < 2) return 0f
+        val dx = event.getX(0) - event.getX(1)
+        val dy = event.getY(0) - event.getY(1)
+        return hypot(dx.toDouble(), dy.toDouble()).toFloat()
     }
 
     private fun resetPointerFilter() {
@@ -211,6 +223,8 @@ class TouchpadView @JvmOverloads constructor(
                         scrollAccum = 0f
                         scrollAccumX = 0f
                         scrollAccumY = 0f
+                        pinchStartSpan = twoFingerSpan(event)
+                        lastPinchSpan = pinchStartSpan
                     }
                 }
                 updatePoints(event)
@@ -261,6 +275,7 @@ class TouchpadView @JvmOverloads constructor(
                 if (event.pointerCount >= 2) {
                     val ay = avgY(event)
                     val ax = avgX(event)
+                    val span = twoFingerSpan(event)
                     when (mode) {
                         Mode.SCROLL -> {
                             val dy = ay - lastAvgY
@@ -269,17 +284,41 @@ class TouchpadView @JvmOverloads constructor(
                             lastAvgX = ax
                             if (dx != 0f || dy != 0f) listener?.onScroll(dx / density, dy / density)
                         }
+                        Mode.PINCH -> {
+                            if (lastPinchSpan > 0f) {
+                                val ratio = span / lastPinchSpan
+                                if (ratio >= 1.12f) {
+                                    lastPinchSpan = span
+                                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    listener?.onPinch(true)
+                                } else if (ratio <= 0.89f) {
+                                    lastPinchSpan = span
+                                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    listener?.onPinch(false)
+                                }
+                            } else {
+                                lastPinchSpan = span
+                            }
+                        }
                         Mode.UNDECIDED -> {
-                            scrollAccumY += ay - lastAvgY
-                            scrollAccumX += ax - lastAvgX
-                            lastAvgY = ay
-                            lastAvgX = ax
-                            val dist = hypot(scrollAccumX.toDouble(), scrollAccumY.toDouble())
-                            if (dist > touchSlop) {
-                                mode = Mode.SCROLL
-                                listener?.onScroll(scrollAccumX / density, scrollAccumY / density)
-                                scrollAccumX = 0f
-                                scrollAccumY = 0f
+                            val spanRatio = if (pinchStartSpan > 0f) span / pinchStartSpan else 1f
+                            if (pinchStartSpan > 0f && (spanRatio >= 1.18f || spanRatio <= 0.85f)) {
+                                mode = Mode.PINCH
+                                lastPinchSpan = span
+                                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                listener?.onPinch(spanRatio > 1f)
+                            } else {
+                                scrollAccumY += ay - lastAvgY
+                                scrollAccumX += ax - lastAvgX
+                                lastAvgY = ay
+                                lastAvgX = ax
+                                val dist = hypot(scrollAccumX.toDouble(), scrollAccumY.toDouble())
+                                if (dist > touchSlop) {
+                                    mode = Mode.SCROLL
+                                    listener?.onScroll(scrollAccumX / density, scrollAccumY / density)
+                                    scrollAccumX = 0f
+                                    scrollAccumY = 0f
+                                }
                             }
                         }
                         else -> {}
@@ -322,6 +361,7 @@ class TouchpadView @JvmOverloads constructor(
             MotionEvent.ACTION_POINTER_UP -> {
                 when (mode) {
                     Mode.SCROLL -> mode = Mode.IGNORE
+                    Mode.PINCH -> mode = Mode.IGNORE
                     Mode.GESTURE -> mode = Mode.IGNORE
                     else -> {}
                 }
@@ -348,6 +388,8 @@ class TouchpadView @JvmOverloads constructor(
                 scrollAccum = 0f
                 scrollAccumX = 0f
                 scrollAccumY = 0f
+                pinchStartSpan = 0f
+                lastPinchSpan = 0f
                 gesturePointers = 0
                 resetPointerFilter()
                 touchPoints.clear()
@@ -363,6 +405,8 @@ class TouchpadView @JvmOverloads constructor(
                 scrollAccum = 0f
                 scrollAccumX = 0f
                 scrollAccumY = 0f
+                pinchStartSpan = 0f
+                lastPinchSpan = 0f
                 gesturePointers = 0
                 resetPointerFilter()
                 touchPoints.clear()

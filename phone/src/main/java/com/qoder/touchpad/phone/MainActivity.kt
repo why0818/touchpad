@@ -328,6 +328,10 @@ class MainActivity : Activity() {
             override fun onMultiFingerGesture(fingers: Int, direction: String) {
                 TouchConnection.send("G $fingers $direction")
             }
+
+            override fun onPinch(zoomIn: Boolean) {
+                TouchConnection.send(if (zoomIn) "Z I" else "Z O")
+            }
         }
 
         // 键盘输入面板
