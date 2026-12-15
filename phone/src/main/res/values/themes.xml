@@ -19,9 +19,9 @@
         <item name="cCardStroke">#26374B</item>
         <item name="cInputBg">#0A121C</item>
         <item name="cInputStroke">#2A3C51</item>
-        <item name="cPadStart">#1C2C3F</item>
-        <item name="cPadEnd">#0E1824</item>
-        <item name="cPadStroke">#334E6B</item>
+        <item name="cPadStart">#1D3557</item>
+        <item name="cPadEnd">#0D1F35</item>
+        <item name="cPadStroke">#3F6696</item>
         <item name="cPadDot">#14FFFFFF</item>
         <item name="cTouchGlow">#334C8DFF</item>
         <item name="cTouchCore">#66FFFFFF</item>
@@ -65,9 +65,9 @@
         <item name="cCardStroke">#D3E0F0</item>
         <item name="cInputBg">#FFFFFF</item>
         <item name="cInputStroke">#C7D6E8</item>
-        <item name="cPadStart">#FFFFFF</item>
-        <item name="cPadEnd">#ECF3FC</item>
-        <item name="cPadStroke">#BED2EA</item>
+        <item name="cPadStart">#F3F8FF</item>
+        <item name="cPadEnd">#DDECFF</item>
+        <item name="cPadStroke">#A8C8F0</item>
         <item name="cPadDot">#1F2563EB</item>
         <item name="cTouchGlow">#332563EB</item>
         <item name="cTouchCore">#802563EB</item>

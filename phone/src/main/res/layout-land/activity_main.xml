@@ -11,7 +11,7 @@
         android:id="@+id/leftPane"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.9"
+        android:layout_weight="0.3"
         android:scrollbars="none">
 
         <LinearLayout
@@ -68,8 +68,8 @@
                 <Button
                     android:id="@+id/keyboardBtn"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="5dp"
                     android:background="@drawable/btn_secondary"
                     android:drawableStart="@drawable/ic_keyboard"
                     android:drawablePadding="4dp"
@@ -86,8 +86,8 @@
                 <Button
                     android:id="@+id/connectBtn"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="5dp"
                     android:background="@drawable/btn_primary"
                     android:drawableStart="@drawable/ic_connect"
                     android:drawablePadding="4dp"
@@ -167,31 +167,21 @@
                     android:paddingEnd="10dp"
                     android:paddingBottom="9dp">
 
-            <LinearLayout
+            <Button
+                android:id="@+id/themeBtn"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="深浅色"
-                    android:textColor="?attr/cTextSecondary"
-                    android:textSize="12sp" />
-
-                <ImageView
-                    android:id="@+id/themeBtn"
-                    android:layout_width="34dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/btn_secondary"
-                    android:contentDescription="切换主题"
-                    android:padding="8dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_theme"
-                    android:tint="?attr/cTextPrimary" />
-            </LinearLayout>
+                android:layout_height="30dp"
+                android:layout_marginBottom="5dp"
+                android:background="@drawable/btn_secondary"
+                android:drawableStart="@drawable/ic_theme"
+                android:drawablePadding="5dp"
+                android:drawableTint="?attr/cTextPrimary"
+                android:gravity="center"
+                android:minWidth="0dp"
+                android:text="切换深浅色"
+                android:textAllCaps="false"
+                android:textColor="?attr/cTextPrimary"
+                android:textSize="11sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -202,7 +192,7 @@
                         <EditText
                             android:id="@+id/ipInput"
                             android:layout_width="0dp"
-                            android:layout_height="38dp"
+                            android:layout_height="32dp"
                             android:layout_weight="1"
                             android:background="@drawable/input_bg"
                             android:hint="平板 IP，如 192.168.43.100"
@@ -217,8 +207,8 @@
 
                         <EditText
                             android:id="@+id/portInput"
-                            android:layout_width="74dp"
-                            android:layout_height="38dp"
+                            android:layout_width="66dp"
+                            android:layout_height="32dp"
                             android:layout_marginStart="6dp"
                             android:background="@drawable/input_bg"
                             android:gravity="center"
@@ -275,7 +265,7 @@
                         <Button
                             android:id="@+id/updateBtn"
                             android:layout_width="0dp"
-                            android:layout_height="32dp"
+                            android:layout_height="28dp"
                             android:layout_weight="1"
                             android:background="@drawable/btn_secondary"
                             android:minWidth="0dp"
@@ -287,8 +277,8 @@
                         <Button
                             android:id="@+id/logBtn"
                             android:layout_width="0dp"
-                            android:layout_height="32dp"
-                            android:layout_marginStart="6dp"
+                            android:layout_height="28dp"
+                            android:layout_marginStart="5dp"
                             android:layout_weight="1"
                             android:background="@drawable/btn_secondary"
                             android:minWidth="0dp"
@@ -306,120 +296,115 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:orientation="horizontal">
+                android:orientation="vertical">
 
-                <Button
+                <LinearLayout
                     android:id="@+id/backBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
                     android:background="@drawable/btn_secondary"
-                    android:drawableStart="@drawable/ic_back"
-                    android:drawablePadding="3dp"
-                    android:drawableTint="?attr/cTextPrimary"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:minWidth="0dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
-                    android:text="返回"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
 
-                <Button
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_back"
+                        android:tint="?attr/cTextPrimary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="返回"
+                        android:textColor="?attr/cTextPrimary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/homeBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="5dp"
                     android:background="@drawable/btn_secondary"
-                    android:drawableStart="@drawable/ic_home"
-                    android:drawablePadding="3dp"
-                    android:drawableTint="?attr/cTextPrimary"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:minWidth="0dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
-                    android:text="主屏"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
 
-                <Button
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_home"
+                        android:tint="?attr/cTextPrimary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="主屏"
+                        android:textColor="?attr/cTextPrimary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/recentsBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="5dp"
                     android:background="@drawable/btn_secondary"
-                    android:drawableStart="@drawable/ic_recents"
-                    android:drawablePadding="3dp"
-                    android:drawableTint="?attr/cTextPrimary"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:minWidth="0dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
-                    android:text="任务"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
 
-                <Button
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_recents"
+                        android:tint="?attr/cTextPrimary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="任务"
+                        android:textColor="?attr/cTextPrimary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/notifBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginTop="5dp"
                     android:background="@drawable/btn_secondary"
-                    android:drawableStart="@drawable/ic_bell"
-                    android:drawablePadding="3dp"
-                    android:drawableTint="?attr/cTextPrimary"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center"
-                    android:minWidth="0dp"
-                    android:paddingStart="0dp"
-                    android:paddingEnd="0dp"
-                    android:text="通知"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_bell"
+                        android:tint="?attr/cTextPrimary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:text="通知"
+                        android:textColor="?attr/cTextPrimary"
+                        android:textSize="12sp" />
+                </LinearLayout>
             </LinearLayout>
-
-            <!-- 左右键 -->
-            <LinearLayout
-                android:id="@+id/clickRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/leftBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/btn_click"
-                    android:letterSpacing="0.06"
-                    android:text="左键"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <Button
-                    android:id="@+id/rightBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/btn_click"
-                    android:letterSpacing="0.06"
-                    android:text="右键"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cTextPrimary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
         </LinearLayout>
     </ScrollView>
 
@@ -428,7 +413,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_marginStart="10dp"
-        android:layout_weight="1.1"
+        android:layout_weight="0.7"
         android:orientation="vertical">
 
         <com.qoder.touchpad.phone.TouchpadView
@@ -446,7 +431,7 @@
             android:layout_weight="1"
             android:background="@drawable/card_bg"
             android:orientation="vertical"
-            android:padding="14dp"
+            android:padding="12dp"
             android:visibility="gone">
 
             <LinearLayout
@@ -457,8 +442,8 @@
                 android:orientation="horizontal">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_keyboard"
                     android:tint="?attr/cAccent" />
@@ -466,62 +451,70 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:text="远程输入"
                     android:textColor="?attr/cAccent"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <EditText
-                android:id="@+id/textInput"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_marginTop="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/input_bg"
-                android:gravity="top|start"
-                android:hint="点这里打字或语音输入，实时同步到平板"
-                android:imeOptions="flagNoExtractUi"
-                android:importantForAutofill="no"
-                android:inputType="textMultiLine"
-                android:maxLines="5"
-                android:minHeight="40dp"
-                android:padding="10dp"
-                android:textColor="?attr/cTextPrimary"
-                android:textColorHint="?attr/cTextMuted"
-                android:textSize="15sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
-                <Button
-                    android:id="@+id/clearTextBtn"
+                <EditText
+                    android:id="@+id/textInput"
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/btn_secondary"
-                    android:minWidth="0dp"
-                    android:text="清空"
-                    android:textAllCaps="false"
+                    android:layout_height="match_parent"
+                    android:layout_weight="3"
+                    android:background="@drawable/input_bg"
+                    android:gravity="top|start"
+                    android:hint="点这里打字或语音输入，实时同步到平板"
+                    android:imeOptions="flagNoExtractUi"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine"
+                    android:maxLines="5"
+                    android:minHeight="0dp"
+                    android:padding="10dp"
                     android:textColor="?attr/cTextPrimary"
-                    android:textSize="13sp" />
+                    android:textColorHint="?attr/cTextMuted"
+                    android:textSize="15sp" />
 
-                <Button
-                    android:id="@+id/enterBtn"
+                <LinearLayout
                     android:layout_width="0dp"
-                    android:layout_height="38dp"
+                    android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/btn_primary"
-                    android:minWidth="0dp"
-                    android:text="回车"
-                    android:textAllCaps="false"
-                    android:textColor="?attr/cOnAccent"
-                    android:textSize="13sp" />
+                    android:orientation="vertical">
+
+                    <Button
+                        android:id="@+id/clearTextBtn"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_secondary"
+                        android:minWidth="0dp"
+                        android:text="清空"
+                        android:textAllCaps="false"
+                        android:textColor="?attr/cTextPrimary"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/enterBtn"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_primary"
+                        android:minWidth="0dp"
+                        android:text="回车"
+                        android:textAllCaps="false"
+                        android:textColor="?attr/cOnAccent"
+                        android:textSize="13sp" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

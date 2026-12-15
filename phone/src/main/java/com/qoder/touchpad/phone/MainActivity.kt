@@ -18,7 +18,6 @@ import android.text.TextWatcher
 import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
@@ -52,7 +51,6 @@ class MainActivity : Activity() {
     private lateinit var settingsChevron: View
     private lateinit var settingsSummary: TextView
     private lateinit var systemRow: View
-    private lateinit var clickRow: View
 
     private var sensitivity = 2.0f
 
@@ -233,8 +231,6 @@ class MainActivity : Activity() {
         sensSeek = findViewById(R.id.sensSeek)
         sensValue = findViewById(R.id.sensValue)
         touchpad = findViewById(R.id.touchpad)
-        val leftBtn = findViewById<Button>(R.id.leftBtn)
-        val rightBtn = findViewById<Button>(R.id.rightBtn)
 
         keyboardBtn = findViewById(R.id.keyboardBtn)
         keyboardPanel = findViewById(R.id.keyboardPanel)
@@ -248,7 +244,6 @@ class MainActivity : Activity() {
         settingsChevron = findViewById(R.id.settingsChevron)
         settingsSummary = findViewById(R.id.settingsSummary)
         systemRow = findViewById(R.id.systemRow)
-        clickRow = findViewById(R.id.clickRow)
 
         val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
         ipInput.setText(prefs.getString("ip", ""))
@@ -273,27 +268,12 @@ class MainActivity : Activity() {
             if (TouchConnection.state != TouchConnection.State.DISCONNECTED) disconnect() else connect()
         }
 
-        // 左键按住即可配合触摸板拖动；松开结束
-        leftBtn.setOnTouchListener { v, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    v.isPressed = true
-                    TouchConnection.send("DN")
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.isPressed = false
-                    TouchConnection.send("UP")
-                }
-            }
-            true
-        }
-        rightBtn.setOnClickListener { TouchConnection.send("R") }
 
         // 系统操作（无障碍手势无法触发系统导航，使用全局动作）
-        findViewById<Button>(R.id.backBtn).setOnClickListener { TouchConnection.send("GB") }
-        findViewById<Button>(R.id.homeBtn).setOnClickListener { TouchConnection.send("GH") }
-        findViewById<Button>(R.id.recentsBtn).setOnClickListener { TouchConnection.send("GR") }
-        findViewById<Button>(R.id.notifBtn).setOnClickListener { TouchConnection.send("GN") }
+        findViewById<View>(R.id.backBtn).setOnClickListener { TouchConnection.send("GB") }
+        findViewById<View>(R.id.homeBtn).setOnClickListener { TouchConnection.send("GH") }
+        findViewById<View>(R.id.recentsBtn).setOnClickListener { TouchConnection.send("GR") }
+        findViewById<View>(R.id.notifBtn).setOnClickListener { TouchConnection.send("GN") }
 
         themeBtn.setOnClickListener { toggleTheme() }
 
@@ -511,7 +491,6 @@ class MainActivity : Activity() {
         touchpad.visibility = if (keyboardVisible) View.GONE else View.VISIBLE
         val controlsVisibility = if (keyboardVisible) View.GONE else View.VISIBLE
         systemRow.visibility = controlsVisibility
-        clickRow.visibility = controlsVisibility
         keyboardBtn.text = if (keyboardVisible) "收起" else "键盘"
 
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
