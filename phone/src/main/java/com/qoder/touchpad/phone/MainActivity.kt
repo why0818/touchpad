@@ -22,6 +22,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
+import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
@@ -65,6 +66,7 @@ class MainActivity : Activity() {
     private var layoutFiveDone = false
     private var layoutTenDone = false
     private var layoutGestureConsuming = false
+    private var appliedLayoutKey = -1
     private var keyboardVisible = false
     private var imeVisible = false
     private var statusMessage = "未连接"
@@ -240,6 +242,7 @@ class MainActivity : Activity() {
         touchpad = findViewById(R.id.touchpad)
         leftPane = findViewById(R.id.leftPane)
         rightPane = findViewById(R.id.rightPane)
+        appliedLayoutKey = -1
 
         keyboardBtn = findViewById(R.id.keyboardBtn)
         keyboardPanel = findViewById(R.id.keyboardPanel)
@@ -517,6 +520,9 @@ class MainActivity : Activity() {
         val gap = (10 * d).toInt()
 
         val full = keyboardVisible || landscapeMode == 2
+        val targetKey = if (full) 2 else landscapeMode
+        val previousKey = appliedLayoutKey
+        appliedLayoutKey = targetKey
         if (full) {
             left.visibility = View.GONE
             right.visibility = View.VISIBLE
@@ -528,6 +534,7 @@ class MainActivity : Activity() {
             lp.marginStart = 0
             lp.marginEnd = 0
             right.layoutParams = lp
+            if (previousKey != -1 && previousKey != targetKey) animateLayoutSwitch(left, right, true)
             return
         }
 
@@ -551,7 +558,7 @@ class MainActivity : Activity() {
         leftLp.height = LinearLayout.LayoutParams.MATCH_PARENT
         leftLp.weight = 0.3f
         leftLp.marginStart = 0
-        leftLp.marginEnd = if (leftOnRight) 0 else 0
+        leftLp.marginEnd = 0
         rightLp.width = 0
         rightLp.height = LinearLayout.LayoutParams.MATCH_PARENT
         rightLp.weight = 0.7f
@@ -559,6 +566,53 @@ class MainActivity : Activity() {
         rightLp.marginEnd = if (leftOnRight) gap else 0
         left.layoutParams = leftLp
         right.layoutParams = rightLp
+        if (previousKey != -1 && previousKey != targetKey) animateLayoutSwitch(left, right, false)
+    }
+
+    private fun animateLayoutSwitch(left: View, right: View, full: Boolean) {
+        left.animate().cancel()
+        right.animate().cancel()
+        left.alpha = 1f
+        left.translationX = 0f
+        left.scaleX = 1f
+        left.scaleY = 1f
+        right.alpha = 1f
+        right.translationX = 0f
+        right.scaleX = 1f
+        right.scaleY = 1f
+        val duration = 260L
+        val interpolator = DecelerateInterpolator(1.6f)
+        if (full) {
+            right.alpha = 0.65f
+            right.scaleX = 0.94f
+            right.scaleY = 0.94f
+            right.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(duration)
+                .setInterpolator(interpolator)
+                .start()
+            return
+        }
+        val delta = resources.displayMetrics.widthPixels * 0.07f
+        val offset = if (landscapeMode == 1) -delta else delta
+        left.alpha = 0.7f
+        left.translationX = -offset
+        right.alpha = 0.7f
+        right.translationX = offset
+        left.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(duration)
+            .setInterpolator(interpolator)
+            .start()
+        right.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .setDuration(duration)
+            .setInterpolator(interpolator)
+            .start()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {

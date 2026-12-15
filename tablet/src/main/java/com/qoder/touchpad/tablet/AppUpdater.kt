@@ -46,6 +46,13 @@ class AppUpdater(private val activity: Activity, private val channel: String) {
     private val prefs = activity.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
 
+    @Volatile
+    private var cacheUrl: String? = null
+    @Volatile
+    private var cacheBody: ByteArray? = null
+    @Volatile
+    private var cacheAt: Long = 0L
+
     companion object {
         const val DEFAULT_SOURCE = "why0818/touchpad"
     }
@@ -90,12 +97,16 @@ class AppUpdater(private val activity: Activity, private val channel: String) {
         return "https://github.com/$v/releases/latest/download/latest.json"
     }
 
-    private fun openConnection(url: String): HttpURLConnection {
+    private fun openConnection(
+        url: String,
+        connectTimeout: Int = 5000,
+        readTimeout: Int = 10000
+    ): HttpURLConnection {
         var current = url
         repeat(6) {
             val conn = URL(current).openConnection() as HttpURLConnection
-            conn.connectTimeout = 10000
-            conn.readTimeout = 20000
+            conn.connectTimeout = connectTimeout
+            conn.readTimeout = readTimeout
             conn.instanceFollowRedirects = false
             conn.setRequestProperty("User-Agent", "TouchpadUpdater")
             val code = conn.responseCode
@@ -115,9 +126,17 @@ class AppUpdater(private val activity: Activity, private val channel: String) {
     }
 
     private fun httpGet(url: String): ByteArray {
+        val now = System.currentTimeMillis()
+        if (url == cacheUrl && now - cacheAt < 10000L) {
+            cacheBody?.let { return it }
+        }
         val conn = openConnection(url)
         try {
-            return conn.inputStream.use { it.readBytes() }
+            val body = conn.inputStream.use { it.readBytes() }
+            cacheUrl = url
+            cacheBody = body
+            cacheAt = System.currentTimeMillis()
+            return body
         } finally {
             conn.disconnect()
         }
@@ -164,14 +183,14 @@ class AppUpdater(private val activity: Activity, private val channel: String) {
                 val outFile = File(dir, "update.apk")
                 val part = File(dir, "update.apk.part")
                 if (part.exists()) part.delete()
-                conn = openConnection(info.url)
+                conn = openConnection(info.url, 10000, 30000)
                 val total = conn.contentLengthLong
                 val md = MessageDigest.getInstance("SHA-256")
                 var downloaded = 0L
                 var lastPct = -1
-                conn.inputStream.use { input ->
-                    FileOutputStream(part).use { output ->
-                        val buf = ByteArray(16 * 1024)
+                conn.inputStream.buffered(64 * 1024).use { input ->
+                    FileOutputStream(part).buffered(64 * 1024).use { output ->
+                        val buf = ByteArray(64 * 1024)
                         while (true) {
                             val n = input.read(buf)
                             if (n <= 0) break
