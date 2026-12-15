@@ -16,7 +16,10 @@ if [ -z "$REPO" ]; then
   exit 1
 fi
 
-VERSION=$(grep -m1 'versionName = ' phone/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+VERSION=$(grep -m1 'val APP_VERSION = ' phone/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+if [ -z "$VERSION" ]; then
+  VERSION=$(grep -m1 'versionName = ' phone/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+fi
 VERSION_CODE=$(grep -m1 'versionCode = ' phone/build.gradle.kts | sed -E 's/.*= *([0-9]+).*/\1/')
 PHONE_NAME="TouchpadPhone-v${VERSION}.apk"
 TABLET_NAME="TouchpadTablet-v${VERSION}.apk"
