@@ -89,6 +89,8 @@ class MouseAccessibilityService : AccessibilityService() {
     private var dragStroke: StrokeDescription? = null
     private var dragLastX = 0f
     private var dragLastY = 0f
+    private var dragAnchorX = 0f   // 拖拽真正的起点（按下时的位置，不随移动改变）
+    private var dragAnchorY = 0f
     private var dragInFlight = false    // 当前拖拽分段手势仍在执行（保证一次只派发一段）
     private var dragEnding = false      // 已收到 UP，等待当前分段结束后再结束手势
     private var dragSeq = 0
@@ -743,8 +745,10 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun startDragStroke(): Boolean {
         dragStarted = true
         dragStroke = null
-        val tx = strokePointX()
-        val ty = strokePointY()
+        // 无论是否因系统取消而重新注入，起点都必须保持在最初的按下位置，
+        // 否则拖拽/文本选中的起点会漂移到当前光标位置
+        val tx = dragAnchorX
+        val ty = dragAnchorY
         dragLastX = tx
         dragLastY = ty
         val path = Path()
@@ -813,7 +817,7 @@ class MouseAccessibilityService : AccessibilityService() {
                 if (seq == dragSeq && dragInFlight) {
                     onDragSegmentFinished(seq)
                 }
-            }, DRAG_SEGMENT_DURATION + 80L)
+            }, DRAG_SEGMENT_DURATION + 250L)
         }
         return ok
     }
@@ -889,6 +893,8 @@ class MouseAccessibilityService : AccessibilityService() {
         dragActive = true
         dragLastX = cursorX
         dragLastY = cursorY
+        dragAnchorX = cursorX
+        dragAnchorY = cursorY
         val edgeZone = EDGE_ZONE_DP * density
         edgeLeft = cursorX <= edgeZone
         edgeRight = cursorX >= screenW - edgeZone
@@ -906,6 +912,8 @@ class MouseAccessibilityService : AccessibilityService() {
                     else -> screenW - 1f
                 }
                 edgeAnchorY = if (edgeBottom) screenH - 1f else cursorY
+                dragAnchorX = edgeAnchorX
+                dragAnchorY = edgeAnchorY
                 dragLastX = edgeAnchorX
                 dragLastY = edgeAnchorY
                 refreshOverlayMode()
