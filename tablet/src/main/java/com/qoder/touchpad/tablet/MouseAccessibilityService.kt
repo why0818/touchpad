@@ -14,9 +14,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import android.util.Log
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.io.BufferedReader
@@ -84,6 +86,7 @@ class MouseAccessibilityService : AccessibilityService() {
     private var scrollAccumDp = 0f
     private var scrollAccumXDp = 0f
     private var lastZoomAt = 0L
+    private var dragHoldUntil = 0L
 
     private var dragActive = false      // 手机端已按下（DN 已收到，UP 未收到）
     private var dragStarted = false     // 初始按压手势已注入
@@ -131,7 +134,7 @@ class MouseAccessibilityService : AccessibilityService() {
     /** 有操作时唤醒光标并重新计时自动隐藏 */
     private fun wakeCursor() {
         if (!::overlay.isInitialized || !clientConnected) return
-        if (!overlay.isVisible) {
+        if (!overlay.isVisible || !overlay.isAttached) {
             overlay.show(cursorX, cursorY)
             refreshOverlayMode()
         }
@@ -436,24 +439,26 @@ class MouseAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** 双指捏合/张开：在屏幕中心注入双指缩放手势 */
+    /** 双指捏合/张开：以当前光标为锚点在屏幕中心注入双指缩放手势 */
     private fun performZoom(zoomIn: Boolean) {
         val now = System.currentTimeMillis()
         if (now - lastZoomAt < 120L) return
-        val cx = screenW / 2f
-        val cy = screenH / 2f
-        val far = minOf(screenW, screenH) * 0.2f
+        val cx = cursorX.coerceIn(0f, screenW.toFloat())
+        val cy = cursorY.coerceIn(0f, screenH.toFloat())
+        val baseFar = minOf(screenW, screenH) * 0.2f
+        val maxHalf = minOf(cy, screenH - cy)
+        val far = baseFar.coerceAtMost(maxHalf).coerceAtLeast(24f * density)
         val near = far * 0.42f
         val startOffset = if (zoomIn) near else far
         val endOffset = if (zoomIn) far else near
         val duration = 260L
         val path1 = Path().apply {
-            moveTo(cx, cy - startOffset)
-            lineTo(cx, cy - endOffset)
+            moveTo(cx, (cy - startOffset).coerceAtLeast(0f))
+            lineTo(cx, (cy - endOffset).coerceAtLeast(0f))
         }
         val path2 = Path().apply {
-            moveTo(cx, cy + startOffset)
-            lineTo(cx, cy + endOffset)
+            moveTo(cx, (cy + startOffset).coerceAtMost(screenH.toFloat()))
+            lineTo(cx, (cy + endOffset).coerceAtMost(screenH.toFloat()))
         }
         val ok = try {
             dispatchGesture(
@@ -461,7 +466,15 @@ class MouseAccessibilityService : AccessibilityService() {
                     .addStroke(StrokeDescription(path1, 0, duration))
                     .addStroke(StrokeDescription(path2, 0, duration))
                     .build(),
-                null,
+                object : GestureResultCallback() {
+                    override fun onCompleted(gestureDescription: GestureDescription?) {
+                        wakeCursor()
+                    }
+
+                    override fun onCancelled(gestureDescription: GestureDescription?) {
+                        wakeCursor()
+                    }
+                },
                 null
             )
         } catch (e: Exception) {
@@ -470,9 +483,11 @@ class MouseAccessibilityService : AccessibilityService() {
         }
         if (!ok) {
             AppLog.w("Gesture", "双指缩放手势派发失败")
+            wakeCursor()
             return
         }
         lastZoomAt = now
+        wakeCursor()
         AppLog.i("Gesture", if (zoomIn) "双指放大" else "双指缩小")
     }
 
@@ -753,16 +768,17 @@ class MouseAccessibilityService : AccessibilityService() {
             return
         }
         val prev = dragStroke ?: return
-        val tx = strokePointX()
-        val ty = strokePointY()
+        val holding = SystemClock.uptimeMillis() < dragHoldUntil
+        val tx = if (holding) dragAnchorX else strokePointX()
+        val ty = if (holding) dragAnchorY else strokePointY()
         val path = Path()
         path.moveTo(dragLastX, dragLastY)
-        val moved = hypot((tx - dragLastX).toDouble(), (ty - dragLastY).toDouble()) > 0.01
+        val moved = !holding && hypot((tx - dragLastX).toDouble(), (ty - dragLastY).toDouble()) > 0.01
         if (moved) {
             path.lineTo(tx, ty)
         } else {
             // 保持按压状态：用极小位移作为心跳
-            path.lineTo(tx + 0.01f, ty + 0.01f)
+            path.lineTo(dragLastX + 0.01f, dragLastY + 0.01f)
         }
         val next = try {
             prev.continueStroke(path, 0, DRAG_SEGMENT_DURATION, true)
@@ -929,6 +945,7 @@ class MouseAccessibilityService : AccessibilityService() {
         edgeNavAction = 0
         edgeNavLabel = ""
         edgeNativeActive = false
+        dragHoldUntil = 0L
         refreshOverlayMode()
     }
 
@@ -940,6 +957,7 @@ class MouseAccessibilityService : AccessibilityService() {
         dragLastY = cursorY
         dragAnchorX = cursorX
         dragAnchorY = cursorY
+        dragHoldUntil = 0L
         val edgeZone = EDGE_ZONE_DP * density
         edgeLeft = cursorX <= edgeZone
         edgeRight = cursorX >= screenW - edgeZone
@@ -971,6 +989,10 @@ class MouseAccessibilityService : AccessibilityService() {
             return
         }
         refreshOverlayMode()
+        // 普通拖拽需在注入的按下位置保持一段时间，等系统识别为长按后再移动，
+        // 否则会被识别成滑动/滚动而不是拖动图标、文本或窗口
+        dragHoldUntil = SystemClock.uptimeMillis() +
+            ViewConfiguration.getLongPressTimeout().toLong() + 40L
         handler.post(dragTick)
     }
 

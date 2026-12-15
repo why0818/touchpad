@@ -51,9 +51,19 @@ class CursorOverlay(context: Context) {
     }
 
     val isVisible: Boolean
-        get() = added
+        get() = added && root.isAttachedToWindow
+
+    val isAttached: Boolean
+        get() = added && root.isAttachedToWindow
 
     fun show(x: Float, y: Float) {
+        if (added && !root.isAttachedToWindow) {
+            try {
+                wm.removeView(root)
+            } catch (_: Exception) {
+            }
+            added = false
+        }
         if (!added) {
             try {
                 wm.addView(root, params)
