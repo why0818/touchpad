@@ -50,6 +50,7 @@ class MouseAccessibilityService : AccessibilityService() {
         private const val DRAG_RETRY_DELAY = 16L
         private const val EDGE_ZONE_DP = 28f
         private const val EDGE_NAV_DISTANCE_DP = 48f
+        private const val CURSOR_HIDE_DELAY_MS = 4000L
 
         @Volatile
         var serviceRunning = false
@@ -95,12 +96,38 @@ class MouseAccessibilityService : AccessibilityService() {
     private var edgeBottom = false
     private var edgeStartX = 0f
     private var edgeStartY = 0f
+    private var edgeNavArmed = false
+    private var edgeNavAction = 0
+    private var edgeNavLabel = ""
     private var scrollIndicatorActive = false
     private var scrollIndicatorHorizontal = false
 
     private val clearScrollIndicator = Runnable {
         scrollIndicatorActive = false
         refreshOverlayMode()
+    }
+
+    private val hideCursorRunnable = Runnable {
+        if (dragActive || clickInFlight || scrollInFlight || scrollIndicatorActive) {
+            scheduleCursorHide()
+            return@Runnable
+        }
+        if (::overlay.isInitialized && overlay.isVisible) overlay.hide()
+    }
+
+    private fun scheduleCursorHide() {
+        handler.removeCallbacks(hideCursorRunnable)
+        handler.postDelayed(hideCursorRunnable, CURSOR_HIDE_DELAY_MS)
+    }
+
+    /** 有操作时唤醒光标并重新计时自动隐藏 */
+    private fun wakeCursor() {
+        if (!::overlay.isInitialized || !clientConnected) return
+        if (!overlay.isVisible) {
+            overlay.show(cursorX, cursorY)
+            refreshOverlayMode()
+        }
+        scheduleCursorHide()
     }
 
     private fun refreshOverlayMode() {
@@ -155,6 +182,7 @@ class MouseAccessibilityService : AccessibilityService() {
         screenH = metrics.heightPixels
         clampCursor()
         if (overlay.isVisible) overlay.moveTo(cursorX, cursorY)
+        scheduleCursorHide()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
@@ -293,6 +321,7 @@ class MouseAccessibilityService : AccessibilityService() {
                 clampCursor()
                 overlay.show(cursorX, cursorY)
                 refreshOverlayMode()
+                scheduleCursorHide()
                 updateNotification()
             }
         }
@@ -337,6 +366,7 @@ class MouseAccessibilityService : AccessibilityService() {
                     finishDrag()
                     scrollIndicatorActive = false
                     handler.removeCallbacks(clearScrollIndicator)
+                    handler.removeCallbacks(hideCursorRunnable)
                     if (::overlay.isInitialized) overlay.hide()
                     updateNotification()
                 }
@@ -348,6 +378,7 @@ class MouseAccessibilityService : AccessibilityService() {
 
     private fun processLine(line: String) {
         val parts = line.trim().split(Regex("\\s+"))
+        wakeCursor()
         when (parts[0]) {
             "M" -> {
                 if (parts.size >= 3) {
@@ -808,6 +839,9 @@ class MouseAccessibilityService : AccessibilityService() {
         edgeLeft = false
         edgeRight = false
         edgeBottom = false
+        edgeNavArmed = false
+        edgeNavAction = 0
+        edgeNavLabel = ""
         refreshOverlayMode()
     }
 
@@ -847,12 +881,28 @@ class MouseAccessibilityService : AccessibilityService() {
         val inwardY = if (edgeBottom) -dy else 0f
         val towardBack = horizontalEdge && inwardX > 0f && inwardX >= abs(dy) * 0.7f
         val towardRecents = edgeBottom && inwardY > 0f && inwardY >= abs(dx) * 0.7f
+
+        // 已进入导航就绪状态：达到触发距离后不立即执行，
+        // 等手指松开时再触发；期间滑回边缘或反向滑动则取消（接近系统原生手势）
+        if (edgeNavArmed) {
+            val inward = if (edgeNavAction == GLOBAL_ACTION_RECENTS) inwardY else inwardX
+            val along = if (edgeNavAction == GLOBAL_ACTION_RECENTS) abs(dx) else abs(dy)
+            val stillValid = inward >= navDist * 0.5f && inward >= along * 0.7f
+            if (!stillValid) {
+                edgeNavArmed = false
+                edgeNavAction = 0
+                edgeNavLabel = ""
+                AppLog.i("Gesture", "边缘手势回滑取消")
+            }
+            return
+        }
+
         if (towardBack && inwardX >= navDist) {
-            triggerEdgeNav(GLOBAL_ACTION_BACK, "返回")
+            armEdgeNav(GLOBAL_ACTION_BACK, "返回")
             return
         }
         if (towardRecents && inwardY >= navDist) {
-            triggerEdgeNav(GLOBAL_ACTION_RECENTS, "最近任务")
+            armEdgeNav(GLOBAL_ACTION_RECENTS, "最近任务")
             return
         }
         // 沿边缘移动或方向明显不是导航手势时，转为普通拖拽
@@ -860,6 +910,13 @@ class MouseAccessibilityService : AccessibilityService() {
         if (!towardBack && !towardRecents && moved >= navDist * 0.75f) {
             startDeferredDrag()
         }
+    }
+
+    private fun armEdgeNav(action: Int, label: String) {
+        edgeNavArmed = true
+        edgeNavAction = action
+        edgeNavLabel = label
+        AppLog.i("Gesture", "边缘拖动就绪，松开触发$label")
     }
 
     private fun startDeferredDrag() {
@@ -875,7 +932,7 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun triggerEdgeNav(action: Int, label: String) {
         edgePending = false
         resetDragState()
-        AppLog.i("Gesture", "边缘拖拽触发$label")
+        AppLog.i("Gesture", "边缘手势触发$label")
         handler.postDelayed({
             if (!performGlobalAction(action)) {
                 AppLog.w("Gesture", "边缘手势执行失败: $label")
@@ -886,7 +943,15 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun finishDrag() {
         if (!dragActive) return
         if (edgePending) {
+            val armed = edgeNavArmed
+            val action = edgeNavAction
+            val label = edgeNavLabel
             resetDragState()
+            if (armed) {
+                triggerEdgeNav(action, label)
+            } else {
+                AppLog.i("Gesture", "边缘手势取消（未达到触发位置）")
+            }
             return
         }
         dragActive = false
