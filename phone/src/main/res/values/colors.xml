@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#070B12</color>
+    <color name="surface">#111A26</color>
+    <color name="surface_2">#182433</color>
+    <color name="border">#26374B</color>
+    <color name="input_bg">#0A121C</color>
+    <color name="pad_bg">#0F1824</color>
+    <color name="pad_border">#334E6B</color>
+    <color name="accent">#4C8DFF</color>
+    <color name="accent_2">#22B8F0</color>
+    <color name="accent_dark">#2563EB</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#9AA9BC</color>
+    <color name="text_muted">#6F8196</color>
+    <color name="ic_launcher_bg">#2563EB</color>
+</resources>

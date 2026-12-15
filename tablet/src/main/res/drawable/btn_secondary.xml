@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/cTouchGlow">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="?attr/cBtnSecondaryEnd"
+                android:startColor="?attr/cBtnSecondaryStart" />
+            <stroke
+                android:width="1dp"
+                android:color="?attr/cBtnSecondaryStroke" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>

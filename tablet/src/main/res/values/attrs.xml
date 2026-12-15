@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="cBgTop" format="color" />
+    <attr name="cBgBottom" format="color" />
+    <attr name="cCardStart" format="color" />
+    <attr name="cCardEnd" format="color" />
+    <attr name="cCardStroke" format="color" />
+    <attr name="cPadStart" format="color" />
+    <attr name="cPadEnd" format="color" />
+    <attr name="cPadStroke" format="color" />
+    <attr name="cPadDot" format="color" />
+    <attr name="cTouchGlow" format="color" />
+    <attr name="cTouchCore" format="color" />
+    <attr name="cBtnPrimaryStart" format="color" />
+    <attr name="cBtnPrimaryEnd" format="color" />
+    <attr name="cBtnSecondaryStart" format="color" />
+    <attr name="cBtnSecondaryEnd" format="color" />
+    <attr name="cBtnSecondaryStroke" format="color" />
+    <attr name="cPillBg" format="color" />
+    <attr name="cPillStroke" format="color" />
+    <attr name="cAccent" format="color" />
+    <attr name="cAccent2" format="color" />
+    <attr name="cTextPrimary" format="color" />
+    <attr name="cTextSecondary" format="color" />
+    <attr name="cTextMuted" format="color" />
+    <attr name="cOnAccent" format="color" />
+    <attr name="cOk" format="color" />
+    <attr name="cWarn" format="color" />
+    <attr name="cError" format="color" />
+    <attr name="cIpStart" format="color" />
+    <attr name="cIpEnd" format="color" />
+    <attr name="cIpStroke" format="color" />
+</resources>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Tablet" parent="android:Theme.Material.NoActionBar">
+        <item name="android:buttonStyle">@style/FlatButton</item>
+        <item name="android:windowBackground">#070B12</item>
+        <item name="android:statusBarColor">#070B12</item>
+        <item name="android:navigationBarColor">#070B12</item>
+        <item name="android:colorAccent">#4C8DFF</item>
+        <item name="android:colorPrimary">#4C8DFF</item>
+        <item name="android:colorPrimaryDark">#070B12</item>
+        <item name="android:textColorPrimary">#F8FAFC</item>
+        <item name="android:textColorSecondary">#9AA9BC</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="cBgTop">#0E1B2C</item>
+        <item name="cBgBottom">#070B12</item>
+        <item name="cCardStart">#1B2838</item>
+        <item name="cCardEnd">#101824</item>
+        <item name="cCardStroke">#26374B</item>
+        <item name="cPadStart">#1C2C3F</item>
+        <item name="cPadEnd">#0E1824</item>
+        <item name="cPadStroke">#334E6B</item>
+        <item name="cPadDot">#14FFFFFF</item>
+        <item name="cTouchGlow">#334C8DFF</item>
+        <item name="cTouchCore">#66FFFFFF</item>
+        <item name="cBtnPrimaryStart">#4C8DFF</item>
+        <item name="cBtnPrimaryEnd">#22B8F0</item>
+        <item name="cBtnSecondaryStart">#223246</item>
+        <item name="cBtnSecondaryEnd">#182634</item>
+        <item name="cBtnSecondaryStroke">#34495F</item>
+        <item name="cPillBg">#12202F</item>
+        <item name="cPillStroke">#243B55</item>
+        <item name="cAccent">#4C8DFF</item>
+        <item name="cAccent2">#22B8F0</item>
+        <item name="cTextPrimary">#F8FAFC</item>
+        <item name="cTextSecondary">#9AA9BC</item>
+        <item name="cTextMuted">#6F8196</item>
+        <item name="cOnAccent">#FFFFFF</item>
+        <item name="cOk">#4ADE80</item>
+        <item name="cWarn">#FBBF24</item>
+        <item name="cError">#F87171</item>
+        <item name="cIpStart">#12283F</item>
+        <item name="cIpEnd">#0A1522</item>
+        <item name="cIpStroke">#2E5B93</item>
+    </style>
+
+    <style name="Theme.Tablet.Light" parent="Theme.Tablet">
+        <item name="android:windowBackground">#F6F9FE</item>
+        <item name="android:statusBarColor">#F6F9FE</item>
+        <item name="android:navigationBarColor">#F6F9FE</item>
+        <item name="android:colorAccent">#2563EB</item>
+        <item name="android:colorPrimary">#2563EB</item>
+        <item name="android:colorPrimaryDark">#F6F9FE</item>
+        <item name="android:textColorPrimary">#0F2237</item>
+        <item name="android:textColorSecondary">#4D637B</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <item name="cBgTop">#E9F1FE</item>
+        <item name="cBgBottom">#F6F9FE</item>
+        <item name="cCardStart">#FFFFFF</item>
+        <item name="cCardEnd">#F6FAFF</item>
+        <item name="cCardStroke">#D3E0F0</item>
+        <item name="cPadStart">#FFFFFF</item>
+        <item name="cPadEnd">#ECF3FC</item>
+        <item name="cPadStroke">#BED2EA</item>
+        <item name="cPadDot">#1F2563EB</item>
+        <item name="cTouchGlow">#332563EB</item>
+        <item name="cTouchCore">#802563EB</item>
+        <item name="cBtnPrimaryStart">#3B82F6</item>
+        <item name="cBtnPrimaryEnd">#0EA5E9</item>
+        <item name="cBtnSecondaryStart">#FFFFFF</item>
+        <item name="cBtnSecondaryEnd">#EEF4FC</item>
+        <item name="cBtnSecondaryStroke">#C5D6EB</item>
+        <item name="cPillBg">#FFFFFF</item>
+        <item name="cPillStroke">#CFDEF0</item>
+        <item name="cAccent">#2563EB</item>
+        <item name="cAccent2">#0891B2</item>
+        <item name="cTextPrimary">#0F2237</item>
+        <item name="cTextSecondary">#4D637B</item>
+        <item name="cTextMuted">#7A8DA2</item>
+        <item name="cOnAccent">#FFFFFF</item>
+        <item name="cOk">#16A34A</item>
+        <item name="cWarn">#D97706</item>
+        <item name="cError">#DC2626</item>
+        <item name="cIpStart">#FFFFFF</item>
+        <item name="cIpEnd">#EAF3FE</item>
+        <item name="cIpStroke">#A9C8EE</item>
+    </style>
+
+    <style name="FlatButton" parent="android:Widget.Material.Button">
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:translationZ">0dp</item>
+        <item name="android:backgroundTint">@null</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#070B12</color>
+    <color name="surface">#111A26</color>
+    <color name="surface_2">#182433</color>
+    <color name="border">#26374B</color>
+    <color name="ip_bg">#0A1522</color>
+    <color name="ip_border">#2E5B93</color>
+    <color name="badge_bg">#2563EB</color>
+    <color name="badge_border">#2F5C8F</color>
+    <color name="accent">#4C8DFF</color>
+    <color name="accent_2">#22B8F0</color>
+    <color name="accent_dark">#2563EB</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#9AA9BC</color>
+    <color name="text_muted">#6F8196</color>
+    <color name="ok">#4ADE80</color>
+    <color name="warn">#FBBF24</color>
+    <color name="error">#F87171</color>
+    <color name="ic_launcher_bg">#2563EB</color>
+</resources>

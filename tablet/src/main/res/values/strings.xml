@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">智慧触控</string>
+    <string name="service_label">触摸板鼠标服务</string>
+    <string name="ime_name">触摸板键盘</string>
+    <string name="accessibility_desc">用于模拟鼠标光标移动、点击、滚动、拖拽，并在手机端键盘输入时向当前输入框写入文字。仅接收来自同一局域网内手机触摸板发送的指令。</string>
+</resources>
