@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -99,6 +100,9 @@ class MouseAccessibilityService : AccessibilityService() {
     private var edgeNavArmed = false
     private var edgeNavAction = 0
     private var edgeNavLabel = ""
+    private var edgeNativeActive = false   // 边缘手势以真实触摸轨迹注入，交给系统原生处理
+    private var edgeAnchorX = 0f
+    private var edgeAnchorY = 0f
     private var scrollIndicatorActive = false
     private var scrollIndicatorHorizontal = false
 
@@ -434,32 +438,36 @@ class MouseAccessibilityService : AccessibilityService() {
                 AppLog.i("Gesture", "${fingers}指${dirLabel}滑 -> 切换应用")
                 performQuickSwitch(if (direction == "L") -1f else 1f)
             }
+            "D" -> {
+                AppLog.i("Gesture", "${fingers}指下滑 -> 收起后台应用")
+                performGlobalAction(GLOBAL_ACTION_HOME)
+            }
         }
     }
 
-    /** 利用华为平板系统原生的三指左右横滑快切应用手势 */
+    /** 模拟系统手势导航：在屏幕底部边缘横向滑动切换应用（与平板原生操作一致） */
     private fun performQuickSwitch(sign: Float) {
-        val y = screenH * 0.55f
-        val spacing = 90f * density
-        val distance = sign * screenW * 0.35f
-        val duration = 180L
-        val builder = GestureDescription.Builder()
-        for (i in -1..1) {
-            val startX = (screenW / 2f + i * spacing).coerceIn(0f, screenW.toFloat())
-            val endX = (startX + distance).coerceIn(0f, screenW.toFloat())
-            val path = Path()
-            path.moveTo(startX, y)
-            path.lineTo(endX, y)
-            builder.addStroke(StrokeDescription(path, 0, duration))
-        }
+        val y = (screenH - 1f).coerceAtLeast(0f)
+        val startX = screenW / 2f
+        val endX = (startX + sign * screenW * 0.32f).coerceIn(0f, screenW.toFloat())
+        val duration = 240L
+        val path = Path()
+        path.moveTo(startX, y)
+        path.lineTo(endX, y)
         val ok = try {
-            dispatchGesture(builder.build(), null, null)
+            dispatchGesture(
+                GestureDescription.Builder()
+                    .addStroke(StrokeDescription(path, 0, duration))
+                    .build(),
+                null,
+                null
+            )
         } catch (e: Exception) {
-            AppLog.w("Gesture", "三指快切手势派发异常", e)
+            AppLog.w("Gesture", "底部快切手势派发异常", e)
             false
         }
         if (!ok) {
-            AppLog.w("Gesture", "三指快切手势派发失败，退回最近任务")
+            AppLog.w("Gesture", "底部快切手势派发失败，退回最近任务")
             performGlobalAction(GLOBAL_ACTION_RECENTS)
         }
     }
@@ -682,6 +690,7 @@ class MouseAccessibilityService : AccessibilityService() {
             if (dragEnding) dispatchDragEnd()
             return
         }
+        if (edgePending) return
         if (dragInFlight) return
         if (clickInFlight || scrollInFlight) {
             handler.postDelayed(dragTick, DRAG_RETRY_DELAY)
@@ -689,19 +698,21 @@ class MouseAccessibilityService : AccessibilityService() {
         }
         if (!dragStarted) {
             if (!startDragStroke()) {
-                handler.postDelayed(dragTick, DRAG_RETRY_DELAY)
+                if (!edgePending) handler.postDelayed(dragTick, DRAG_RETRY_DELAY)
             }
             return
         }
         val prev = dragStroke ?: return
+        val tx = strokePointX()
+        val ty = strokePointY()
         val path = Path()
         path.moveTo(dragLastX, dragLastY)
-        val moved = hypot((cursorX - dragLastX).toDouble(), (cursorY - dragLastY).toDouble()) > 0.01
+        val moved = hypot((tx - dragLastX).toDouble(), (ty - dragLastY).toDouble()) > 0.01
         if (moved) {
-            path.lineTo(cursorX, cursorY)
+            path.lineTo(tx, ty)
         } else {
             // 保持按压状态：用极小位移作为心跳
-            path.lineTo(cursorX + 0.01f, cursorY + 0.01f)
+            path.lineTo(tx + 0.01f, ty + 0.01f)
         }
         val next = try {
             prev.continueStroke(path, 0, DRAG_SEGMENT_DURATION, true)
@@ -715,8 +726,8 @@ class MouseAccessibilityService : AccessibilityService() {
             return
         }
         dragStroke = next
-        dragLastX = cursorX
-        dragLastY = cursorY
+        dragLastX = tx
+        dragLastY = ty
         if (dispatchDragStroke(next)) {
             // dispatched
         } else {
@@ -729,20 +740,35 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun startDragStroke(): Boolean {
         dragStarted = true
         dragStroke = null
-        dragLastX = cursorX
-        dragLastY = cursorY
+        val tx = strokePointX()
+        val ty = strokePointY()
+        dragLastX = tx
+        dragLastY = ty
         val path = Path()
-        path.moveTo(cursorX, cursorY)
-        path.lineTo(cursorX + 0.01f, cursorY + 0.01f)
+        path.moveTo(tx, ty)
+        path.lineTo(tx + 0.01f, ty + 0.01f)
         val stroke = StrokeDescription(path, 0, DRAG_SEGMENT_DURATION, true)
         dragStroke = stroke
         val ok = dispatchDragStroke(stroke)
         if (!ok) {
             dragStarted = false
             dragStroke = null
+            if (edgeNativeActive) {
+                // 无法注入原生手势时退回松开触发模式
+                edgeNativeActive = false
+                edgePending = true
+                edgeStartX = cursorX
+                edgeStartY = cursorY
+            }
         }
         return ok
     }
+
+    private fun strokePointX(): Float =
+        if (edgeNativeActive) (edgeAnchorX + (cursorX - edgeStartX)).coerceIn(0f, screenW.toFloat()) else cursorX
+
+    private fun strokePointY(): Float =
+        if (edgeNativeActive) (edgeAnchorY + (cursorY - edgeStartY)).coerceIn(0f, screenH.toFloat()) else cursorY
 
     private fun dispatchDragStroke(stroke: StrokeDescription): Boolean {
         dragInFlight = true
@@ -757,6 +783,12 @@ class MouseAccessibilityService : AccessibilityService() {
                 override fun onCancelled(gestureDescription: GestureDescription?) {
                     if (seq != dragSeq) return
                     dragInFlight = false
+                    if (edgeNativeActive) {
+                        // 系统已接管为原生边缘手势，直接结束注入，后续由系统处理
+                        AppLog.i("Gesture", "边缘手势已交由系统原生处理")
+                        resetDragState()
+                        return
+                    }
                     // 被系统取消后重新按下，恢复到当前光标位置
                     dragStarted = false
                     dragStroke = null
@@ -803,13 +835,15 @@ class MouseAccessibilityService : AccessibilityService() {
             return
         }
         dragEnding = false
+        val tx = strokePointX()
+        val ty = strokePointY()
         val path = Path()
         path.moveTo(dragLastX, dragLastY)
-        val moved = hypot((cursorX - dragLastX).toDouble(), (cursorY - dragLastY).toDouble()) > 0.01
+        val moved = hypot((tx - dragLastX).toDouble(), (ty - dragLastY).toDouble()) > 0.01
         if (moved) {
-            path.lineTo(cursorX, cursorY)
+            path.lineTo(tx, ty)
         } else {
-            path.lineTo(cursorX + 0.01f, cursorY + 0.01f)
+            path.lineTo(tx + 0.01f, ty + 0.01f)
         }
         val end = try {
             dragStroke!!.continueStroke(path, 0, 24, false)
@@ -842,6 +876,7 @@ class MouseAccessibilityService : AccessibilityService() {
         edgeNavArmed = false
         edgeNavAction = 0
         edgeNavLabel = ""
+        edgeNativeActive = false
         refreshOverlayMode()
     }
 
@@ -856,15 +891,41 @@ class MouseAccessibilityService : AccessibilityService() {
         edgeRight = cursorX >= screenW - edgeZone
         edgeBottom = cursorY >= screenH - edgeZone
         if (edgeLeft || edgeRight || edgeBottom) {
-            // 边缘长按先不注入拖拽，等待判断是否要触发系统导航手势
-            edgePending = true
             edgeStartX = cursorX
             edgeStartY = cursorY
+            if (isGestureNavigation()) {
+                // 手势导航：把真实触摸轨迹从屏幕边缘注入给系统，
+                // 由系统原生处理最近任务/返回的跟手动画与回滑打断
+                edgeNativeActive = true
+                edgeAnchorX = when {
+                    edgeBottom -> cursorX
+                    edgeLeft -> 1f
+                    else -> screenW - 1f
+                }
+                edgeAnchorY = if (edgeBottom) screenH - 1f else cursorY
+                dragLastX = edgeAnchorX
+                dragLastY = edgeAnchorY
+                refreshOverlayMode()
+                handler.post(dragTick)
+                return
+            }
+            // 非手势导航：边缘长按先不注入拖拽，等待松开时触发系统动作
+            edgePending = true
             refreshOverlayMode()
             return
         }
         refreshOverlayMode()
         handler.post(dragTick)
+    }
+
+    private fun isGestureNavigation(): Boolean {
+        return try {
+            val mode = Settings.Secure.getInt(contentResolver, "navigation_mode", -1)
+            // 部分定制系统没有该字段，默认按手势导航处理
+            mode == -1 || mode == 2
+        } catch (_: Exception) {
+            true
+        }
     }
 
     private fun checkEdgeNavigation() {

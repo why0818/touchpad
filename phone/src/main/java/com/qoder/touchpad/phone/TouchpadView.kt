@@ -247,10 +247,8 @@ class TouchpadView @JvmOverloads constructor(
                             } else {
                                 if (dy < 0f) "U" else "D"
                             }
-                            if (direction != "D") {
-                                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                listener?.onMultiFingerGesture(gesturePointers, direction)
-                            }
+                            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            listener?.onMultiFingerGesture(gesturePointers, direction)
                             mode = Mode.GESTURE_DONE
                         }
                     }
