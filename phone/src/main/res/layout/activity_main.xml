@@ -31,7 +31,7 @@
                 android:drawableTint="?attr/cAccent"
                 android:gravity="center_vertical"
                 android:includeFontPadding="false"
-                android:text="触摸板"
+                android:text="Touchpad"
                 android:textColor="?attr/cTextPrimary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -53,18 +53,6 @@
                 android:textColor="?attr/cTextSecondary"
                 android:textSize="10sp" />
         </LinearLayout>
-
-        <ImageView
-            android:id="@+id/themeBtn"
-            android:layout_width="36dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/btn_secondary"
-            android:contentDescription="切换主题"
-            android:padding="9dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_theme"
-            android:tint="?attr/cTextPrimary" />
 
         <Button
             android:id="@+id/keyboardBtn"
@@ -167,6 +155,32 @@
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="深浅色"
+                    android:textColor="?attr/cTextSecondary"
+                    android:textSize="12sp" />
+
+                <ImageView
+                    android:id="@+id/themeBtn"
+                    android:layout_width="34dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/btn_secondary"
+                    android:contentDescription="切换主题"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_theme"
+                    android:tint="?attr/cTextPrimary" />
+            </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -319,15 +333,6 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingExtra="2dp"
-            android:text="用手机输入法打字或语音，实时同步到平板当前输入框。"
-            android:textColor="?attr/cTextSecondary"
-            android:textSize="12sp" />
-
         <EditText
             android:id="@+id/textInput"
             android:layout_width="match_parent"
@@ -354,22 +359,9 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/enterBtn"
-                android:layout_width="0dp"
-                android:layout_height="42dp"
-                android:layout_weight="1"
-                android:background="@drawable/btn_secondary"
-                android:minWidth="0dp"
-                android:text="回车"
-                android:textAllCaps="false"
-                android:textColor="?attr/cTextPrimary"
-                android:textSize="14sp" />
-
-            <Button
                 android:id="@+id/clearTextBtn"
                 android:layout_width="0dp"
                 android:layout_height="42dp"
-                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_secondary"
                 android:minWidth="0dp"
@@ -379,14 +371,14 @@
                 android:textSize="14sp" />
 
             <Button
-                android:id="@+id/closeKbBtn"
+                android:id="@+id/enterBtn"
                 android:layout_width="0dp"
                 android:layout_height="42dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/btn_primary"
                 android:minWidth="0dp"
-                android:text="收起"
+                android:text="回车"
                 android:textAllCaps="false"
                 android:textColor="?attr/cOnAccent"
                 android:textSize="14sp" />
@@ -512,16 +504,5 @@
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/hintText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="center"
-        android:lineSpacingExtra="1dp"
-        android:text="轻点=左键 · 双指轻点=右键 · 双指滑=滚动 · 长按拖拽&#10;三指/四指：上滑多任务 · 下滑收起 · 左右切换应用"
-        android:textColor="?attr/cTextMuted"
-        android:textSize="10sp" />
 
 </LinearLayout>

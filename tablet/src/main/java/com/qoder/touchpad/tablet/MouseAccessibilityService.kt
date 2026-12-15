@@ -79,6 +79,7 @@ class MouseAccessibilityService : AccessibilityService() {
 
     // 手势状态（仅主线程访问）
     private var clickInFlight = false
+    private var clickRight = false
     private var scrollInFlight = false
     private var scrollAccumDp = 0f
     private var scrollAccumXDp = 0f
@@ -137,7 +138,8 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun refreshOverlayMode() {
         if (!::overlay.isInitialized || !overlay.isVisible) return
         val mode = when {
-            dragActive || clickInFlight -> CursorOverlay.Mode.PRESSED
+            dragActive -> CursorOverlay.Mode.PRESSED
+            clickInFlight -> if (clickRight) CursorOverlay.Mode.PRESSED_RIGHT else CursorOverlay.Mode.PRESSED
             scrollIndicatorActive -> if (scrollIndicatorHorizontal) {
                 CursorOverlay.Mode.SCROLL_H
             } else {
@@ -554,6 +556,7 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun click(right: Boolean) {
         if (dragActive) return
         if (clickInFlight || scrollInFlight) return
+        clickRight = right
         clickInFlight = true
         refreshOverlayMode()
 

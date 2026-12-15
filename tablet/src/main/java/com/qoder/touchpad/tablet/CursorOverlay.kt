@@ -18,7 +18,7 @@ import android.widget.FrameLayout
  */
 class CursorOverlay(context: Context) {
 
-    enum class Mode { NORMAL, PRESSED, SCROLL_H, SCROLL_V }
+    enum class Mode { NORMAL, PRESSED, PRESSED_RIGHT, SCROLL_H, SCROLL_V }
 
     private val wm = context.getSystemService(WindowManager::class.java)
     private val density = context.resources.displayMetrics.density
@@ -131,6 +131,19 @@ class CursorOverlay(context: Context) {
             color = 0xFF5B9BFF.toInt()
             style = Paint.Style.FILL
         }
+        private val rightFill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x3322D3EE
+            style = Paint.Style.FILL
+        }
+        private val rightStroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF22D3EE.toInt()
+            style = Paint.Style.STROKE
+            strokeWidth = 2.6f * d
+        }
+        private val rightDot = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF22D3EE.toInt()
+            style = Paint.Style.FILL
+        }
         private val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFF5B9BFF.toInt()
             style = Paint.Style.FILL
@@ -148,6 +161,14 @@ class CursorOverlay(context: Context) {
                     canvas.drawCircle(cx, cy, r, accentStroke)
                     canvas.drawCircle(cx, cy, 4.6f * d, dotShadow)
                     canvas.drawCircle(cx, cy, 4.2f * d, accentFill)
+                    canvas.drawCircle(cx, cy, 1.7f * d, dot)
+                }
+                Mode.PRESSED_RIGHT -> {
+                    canvas.drawCircle(cx, cy, r, rightFill)
+                    canvas.drawCircle(cx, cy, r, darkStroke)
+                    canvas.drawCircle(cx, cy, r, rightStroke)
+                    canvas.drawCircle(cx, cy, 4.6f * d, dotShadow)
+                    canvas.drawCircle(cx, cy, 4.2f * d, rightDot)
                     canvas.drawCircle(cx, cy, 1.7f * d, dot)
                 }
                 Mode.SCROLL_H, Mode.SCROLL_V -> {

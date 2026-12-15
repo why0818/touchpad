@@ -18,6 +18,7 @@ import android.text.TextWatcher
 import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
@@ -52,7 +53,6 @@ class MainActivity : Activity() {
     private lateinit var settingsSummary: TextView
     private lateinit var systemRow: View
     private lateinit var clickRow: View
-    private lateinit var hintText: View
 
     private var sensitivity = 2.0f
 
@@ -241,7 +241,6 @@ class MainActivity : Activity() {
         textInput = findViewById(R.id.textInput)
         val enterBtn = findViewById<Button>(R.id.enterBtn)
         val clearTextBtn = findViewById<Button>(R.id.clearTextBtn)
-        val closeKbBtn = findViewById<Button>(R.id.closeKbBtn)
 
         themeBtn = findViewById(R.id.themeBtn)
         settingsHeader = findViewById(R.id.settingsHeader)
@@ -250,7 +249,6 @@ class MainActivity : Activity() {
         settingsSummary = findViewById(R.id.settingsSummary)
         systemRow = findViewById(R.id.systemRow)
         clickRow = findViewById(R.id.clickRow)
-        hintText = findViewById(R.id.hintText)
 
         val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
         ipInput.setText(prefs.getString("ip", ""))
@@ -275,7 +273,20 @@ class MainActivity : Activity() {
             if (TouchConnection.state != TouchConnection.State.DISCONNECTED) disconnect() else connect()
         }
 
-        leftBtn.setOnClickListener { TouchConnection.send("C") }
+        // 左键按住即可配合触摸板拖动；松开结束
+        leftBtn.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.isPressed = true
+                    TouchConnection.send("DN")
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.isPressed = false
+                    TouchConnection.send("UP")
+                }
+            }
+            true
+        }
         rightBtn.setOnClickListener { TouchConnection.send("R") }
 
         // 系统操作（无障碍手势无法触发系统导航，使用全局动作）
@@ -332,7 +343,6 @@ class MainActivity : Activity() {
         keyboardBtn.setOnClickListener {
             setKeyboardPanelVisible(!keyboardVisible)
         }
-        closeKbBtn.setOnClickListener { setKeyboardPanelVisible(false) }
         enterBtn.setOnClickListener {
             TouchConnection.send("E")
             clearTextInput(sendEmpty = false)
@@ -502,7 +512,6 @@ class MainActivity : Activity() {
         val controlsVisibility = if (keyboardVisible) View.GONE else View.VISIBLE
         systemRow.visibility = controlsVisibility
         clickRow.visibility = controlsVisibility
-        hintText.visibility = controlsVisibility
         keyboardBtn.text = if (keyboardVisible) "收起" else "键盘"
 
         val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -510,7 +519,6 @@ class MainActivity : Activity() {
         // 横屏键盘模式：隐藏左侧控制区与说明文字，把空间全部留给键盘面板，避免被系统键盘遮挡
         findViewById<View?>(R.id.leftPane)?.visibility = if (compact) View.GONE else View.VISIBLE
         findViewById<View?>(R.id.keyboardHeader)?.visibility = if (compact) View.GONE else View.VISIBLE
-        findViewById<View?>(R.id.keyboardDesc)?.visibility = if (compact) View.GONE else View.VISIBLE
     }
 
     private fun setKeyboardPanelVisible(show: Boolean) {

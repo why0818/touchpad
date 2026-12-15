@@ -425,27 +425,9 @@
             android:orientation="vertical"
             android:padding="14dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="使用提示"
-                android:textColor="?attr/cAccent"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:lineSpacingExtra="2dp"
-                android:text="轻点=左键 · 双指轻点=右键 · 双指滑=滚动 · 长按拖拽&#10;三指/四指：上滑多任务 · 下滑收起 · 左右切换应用"
-                android:textColor="?attr/cTextSecondary"
-                android:textSize="11sp" />
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:orientation="horizontal">
 
                 <Button
