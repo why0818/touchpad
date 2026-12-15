@@ -58,8 +58,10 @@ class TouchpadView @JvmOverloads constructor(
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
     private val density = resources.displayMetrics.density
-    // 拖拽触发时间：比系统默认长按（约 500ms）更短，按下后更快进入拖拽
-    private val longPressTimeout = 200L
+    // 单指开始移动的阈值：比系统 touchSlop 更小，便于精细操控
+    private val moveSlop = (4f * density).coerceAtMost(touchSlop).coerceAtLeast(2f * density)
+    // 长按拖动触发时间：需要明显按住不动后才会进入拖拽，避免精细移动误触
+    private val longPressTimeout = 600L
 
     private val longPressRunnable = Runnable {
         if (mode == Mode.UNDECIDED && !multiTouchSeen) {
@@ -294,12 +296,16 @@ class TouchpadView @JvmOverloads constructor(
                         val totalDx = x - downX
                         val totalDy = y - downY
                         val dist = hypot(totalDx.toDouble(), totalDy.toDouble())
-                        if (dist > touchSlop) {
+                        if (dist > moveSlop) {
                             removeCallbacks(longPressRunnable)
                             mode = Mode.MOVE
                             lastX = x
                             lastY = y
                             emitMove(totalDx, totalDy, event.eventTime)
+                        } else if (dist > 1.5f * density) {
+                            // 手指有轻微移动时重新计时，始终移动就不会误触拖拽
+                            removeCallbacks(longPressRunnable)
+                            postDelayed(longPressRunnable, longPressTimeout)
                         }
                     }
                     Mode.MOVE -> {

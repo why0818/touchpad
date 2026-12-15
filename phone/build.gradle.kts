@@ -1,4 +1,4 @@
-val APP_VERSION = "1.2.2"
+val APP_VERSION = "1.2.3"
 
 plugins {
     id("com.android.application")
@@ -13,7 +13,7 @@ android {
         applicationId = "com.qoder.touchpad.phone"
         minSdk = 26
         targetSdk = 33
-        versionCode = 14
+        versionCode = 15
         versionName = APP_VERSION
     }
 
