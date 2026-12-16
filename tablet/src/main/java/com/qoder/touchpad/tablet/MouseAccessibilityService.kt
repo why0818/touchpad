@@ -494,8 +494,13 @@ class MouseAccessibilityService : AccessibilityService() {
     private fun handleMultiFingerGesture(fingers: Int, direction: String) {
         when (direction) {
             "U" -> {
-                AppLog.i("Gesture", "${fingers}指上滑 -> 多任务")
-                performGlobalAction(GLOBAL_ACTION_RECENTS)
+                if (fingers >= 4) {
+                    AppLog.i("Gesture", "${fingers}指上滑 -> 返回桌面")
+                    performGlobalAction(GLOBAL_ACTION_HOME)
+                } else {
+                    AppLog.i("Gesture", "${fingers}指上滑 -> 多任务")
+                    performGlobalAction(GLOBAL_ACTION_RECENTS)
+                }
             }
             "L", "R" -> {
                 val dirLabel = if (direction == "L") "左" else "右"
@@ -769,16 +774,27 @@ class MouseAccessibilityService : AccessibilityService() {
         }
         val prev = dragStroke ?: return
         val holding = SystemClock.uptimeMillis() < dragHoldUntil
-        val tx = if (holding) dragAnchorX else strokePointX()
-        val ty = if (holding) dragAnchorY else strokePointY()
         val path = Path()
         path.moveTo(dragLastX, dragLastY)
-        val moved = !holding && hypot((tx - dragLastX).toDouble(), (ty - dragLastY).toDouble()) > 0.01
-        if (moved) {
-            path.lineTo(tx, ty)
+        var endX: Float
+        var endY: Float
+        if (holding) {
+            // 保持在按下位置，等待系统长按识别
+            endX = dragLastX + 0.01f
+            endY = dragLastY + 0.01f
+            path.lineTo(endX, endY)
         } else {
-            // 保持按压状态：用极小位移作为心跳
-            path.lineTo(dragLastX + 0.01f, dragLastY + 0.01f)
+            val tx = strokePointX()
+            val ty = strokePointY()
+            val moved = hypot((tx - dragLastX).toDouble(), (ty - dragLastY).toDouble()) > 0.01
+            if (moved) {
+                endX = tx
+                endY = ty
+            } else {
+                endX = dragLastX + 0.01f
+                endY = dragLastY + 0.01f
+            }
+            path.lineTo(endX, endY)
         }
         val next = try {
             prev.continueStroke(path, 0, DRAG_SEGMENT_DURATION, true)
@@ -792,8 +808,8 @@ class MouseAccessibilityService : AccessibilityService() {
             return
         }
         dragStroke = next
-        dragLastX = tx
-        dragLastY = ty
+        dragLastX = endX
+        dragLastY = endY
         if (dispatchDragStroke(next)) {
             // dispatched
         } else {
@@ -992,7 +1008,7 @@ class MouseAccessibilityService : AccessibilityService() {
         // 普通拖拽需在注入的按下位置保持一段时间，等系统识别为长按后再移动，
         // 否则会被识别成滑动/滚动而不是拖动图标、文本或窗口
         dragHoldUntil = SystemClock.uptimeMillis() +
-            ViewConfiguration.getLongPressTimeout().toLong() + 40L
+            maxOf(ViewConfiguration.getLongPressTimeout().toLong() + 250L, 650L)
         handler.post(dragTick)
     }
 
