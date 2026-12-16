@@ -10,10 +10,12 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Path
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
@@ -87,6 +89,8 @@ class MouseAccessibilityService : AccessibilityService() {
     private var scrollAccumXDp = 0f
     private var lastZoomAt = 0L
     private var dragHoldUntil = 0L
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
 
     private var dragActive = false      // 手机端已按下（DN 已收到，UP 未收到）
     private var dragStarted = false     // 初始按压手势已注入
@@ -182,8 +186,57 @@ class MouseAccessibilityService : AccessibilityService() {
         cursorY = screenH / 2f
         overlay = CursorOverlay(this)
 
+        acquireKeepAliveLocks()
         startForegroundSafe()
         startServer()
+    }
+
+    /** 保持 CPU 与 Wi-Fi 唤醒，避免平板进入后台后服务被冻结导致断联 */
+    private fun acquireKeepAliveLocks() {
+        try {
+            if (wakeLock == null) {
+                val pm = getSystemService(PowerManager::class.java)
+                wakeLock = pm.newWakeLock(
+                    PowerManager.PARTIAL_WAKE_LOCK,
+                    "TouchpadTablet:service"
+                ).apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
+        } catch (e: Exception) {
+            AppLog.w("Service", "获取 WakeLock 失败: ${e.message}")
+        }
+        try {
+            if (wifiLock == null) {
+                @Suppress("DEPRECATION")
+                val mode = if (Build.VERSION.SDK_INT >= 29) {
+                    WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                } else {
+                    WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                }
+                val wm = applicationContext.getSystemService(WifiManager::class.java)
+                wifiLock = wm.createWifiLock(mode, "TouchpadTablet:wifi").apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
+        } catch (e: Exception) {
+            AppLog.w("Service", "获取 WifiLock 失败: ${e.message}")
+        }
+    }
+
+    private fun releaseKeepAliveLocks() {
+        try {
+            wakeLock?.let { if (it.isHeld) it.release() }
+        } catch (_: Exception) {
+        }
+        wakeLock = null
+        try {
+            wifiLock?.let { if (it.isHeld) it.release() }
+        } catch (_: Exception) {
+        }
+        wifiLock = null
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -206,6 +259,7 @@ class MouseAccessibilityService : AccessibilityService() {
         AppLog.i("Service", "无障碍服务已销毁")
         serviceRunning = false
         stopServer()
+        releaseKeepAliveLocks()
         handler.removeCallbacksAndMessages(null)
         endDragImmediately()
         if (::overlay.isInitialized) overlay.hide()
@@ -317,8 +371,12 @@ class MouseAccessibilityService : AccessibilityService() {
         } catch (_: Exception) {
         }
         try {
-            // 手机端每约 1 秒发送一次心跳，超时说明连接已失效
-            client.soTimeout = 6500
+            // 手机端每约 1 秒发送一次心跳；放宽超时，避免系统短暂冻结时误判断联
+            client.soTimeout = 20000
+        } catch (_: Exception) {
+        }
+        try {
+            client.keepAlive = true
         } catch (_: Exception) {
         }
         clientConnected = true

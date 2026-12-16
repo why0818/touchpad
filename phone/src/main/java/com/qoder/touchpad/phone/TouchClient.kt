@@ -78,7 +78,7 @@ class TouchClient(private val callback: Callback) {
             s.keepAlive = true
             AppLog.i("TCP", "连接 $host:$port ...")
             s.connect(InetSocketAddress(host, port), 4000)
-            s.soTimeout = 3500
+            s.soTimeout = 6000
             socket = s
             if (!running) {
                 s.close()

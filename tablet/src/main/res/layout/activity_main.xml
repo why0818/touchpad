@@ -414,6 +414,30 @@
                 android:textColor="?attr/cTextSecondary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/batteryStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="后台保活：未忽略电池优化"
+                android:textColor="?attr/cWarn"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/batteryBtn"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/btn_secondary"
+                android:minWidth="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="忽略电池优化（保持后台连接）"
+                android:textAllCaps="false"
+                android:textColor="?attr/cTextPrimary"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- 提示 -->

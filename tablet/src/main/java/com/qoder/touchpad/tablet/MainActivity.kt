@@ -12,10 +12,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
@@ -37,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var ipText: TextView
     private lateinit var netHint: TextView
     private lateinit var imeStatus: TextView
+    private lateinit var batteryStatus: TextView
 
     private var colorOk = 0
     private var colorWarn = 0
@@ -75,6 +78,7 @@ class MainActivity : Activity() {
         ipText = findViewById(R.id.ipText)
         netHint = findViewById(R.id.netHint)
         imeStatus = findViewById(R.id.imeStatus)
+        batteryStatus = findViewById(R.id.batteryStatus)
         val openAccessBtn = findViewById<Button>(R.id.openAccessBtn)
         val openImeBtn = findViewById<Button>(R.id.openImeBtn)
         val pickImeBtn = findViewById<Button>(R.id.pickImeBtn)
@@ -89,6 +93,10 @@ class MainActivity : Activity() {
         updateBtn.setOnLongClickListener {
             updateController.editSource()
             true
+        }
+
+        findViewById<Button>(R.id.batteryBtn).setOnClickListener {
+            requestIgnoreBatteryOptimization()
         }
 
         openAccessBtn.setOnClickListener {
@@ -236,7 +244,37 @@ class MainActivity : Activity() {
         return services.any { it.resolveInfo?.serviceInfo?.name == target }
     }
 
+    private fun requestIgnoreBatteryOptimization() {
+        try {
+            val pm = getSystemService(PowerManager::class.java)
+            if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                Toast.makeText(this, "已忽略电池优化", Toast.LENGTH_SHORT).show()
+                return
+            }
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     private fun refreshState() {
+        try {
+            val pm = getSystemService(PowerManager::class.java)
+            if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                batteryStatus.text = "后台保活：已忽略电池优化"
+                batteryStatus.setTextColor(colorOk)
+            } else {
+                batteryStatus.text = "后台保活：未忽略电池优化（后台容易断联）"
+                batteryStatus.setTextColor(colorWarn)
+            }
+        } catch (_: Exception) {
+        }
         val enabled = isAccessibilityEnabled()
         if (enabled) {
             accessStatus.text = "无障碍服务：已开启"
