@@ -100,7 +100,7 @@ class ScrollStripView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val cx = width / 2f
+        val cx = width - handleWidth / 2f - 3f * density
         val top = margin
         val bottom = height - margin
         if (bottom <= top) return
