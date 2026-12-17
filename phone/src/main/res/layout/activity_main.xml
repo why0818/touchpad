@@ -184,6 +184,34 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/scrollStripBtn"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/btn_secondary"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_swap"
+                    android:tint="?attr/cTextPrimary" />
+
+                <TextView
+                    android:id="@+id/scrollStripLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="侧边滚动条：开"
+                    android:textColor="?attr/cTextPrimary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
@@ -305,13 +333,25 @@
     </LinearLayout>
 
     <!-- 触摸板 -->
-    <com.qoder.touchpad.phone.TouchpadView
-        android:id="@+id/touchpad"
+    <FrameLayout
+        android:id="@+id/touchpadContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="10dp"
-        android:layout_weight="1"
-        android:background="@drawable/pad_bg" />
+        android:layout_weight="1">
+
+        <com.qoder.touchpad.phone.TouchpadView
+            android:id="@+id/touchpad"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/pad_bg" />
+
+        <com.qoder.touchpad.phone.ScrollStripView
+            android:id="@+id/scrollStrip"
+            android:layout_width="30dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="end" />
+    </FrameLayout>
 
     <!-- 键盘输入面板 -->
     <LinearLayout

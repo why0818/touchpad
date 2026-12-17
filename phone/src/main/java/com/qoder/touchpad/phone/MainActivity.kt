@@ -43,6 +43,10 @@ class MainActivity : Activity() {
     private lateinit var sensSeek: SeekBar
     private lateinit var sensValue: TextView
     private lateinit var touchpad: TouchpadView
+    private var touchpadContainer: View? = null
+    private var scrollStrip: ScrollStripView? = null
+    private var scrollStripLabel: TextView? = null
+    private var scrollStripEnabled = true
 
     private lateinit var keyboardBtn: Button
     private lateinit var keyboardPanel: View
@@ -241,7 +245,10 @@ class MainActivity : Activity() {
         sensSeek = findViewById(R.id.sensSeek)
         sensValue = findViewById(R.id.sensValue)
         touchpad = findViewById(R.id.touchpad)
-        leftPane = findViewById(R.id.leftPane)
+        touchpadContainer = findViewById<View?>(R.id.touchpadContainer)
+        scrollStrip = findViewById<ScrollStripView?>(R.id.scrollStrip)
+        scrollStripLabel = findViewById<TextView?>(R.id.scrollStripLabel)
+        leftPane = findViewById<View?>(R.id.leftPane)
         rightPane = findViewById(R.id.rightPane)
         appliedLayoutKey = -1
 
@@ -259,6 +266,7 @@ class MainActivity : Activity() {
         systemRow = findViewById(R.id.systemRow)
 
         val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        scrollStripEnabled = prefs.getBoolean("scroll_strip_enabled", true)
         ipInput.setText(prefs.getString("ip", ""))
         portInput.setText(prefs.getInt("port", TouchClient.DEFAULT_PORT).toString())
         sensSeek.progress = ((sensitivity - 0.5f) * 10f).toInt().coerceIn(0, 45)
@@ -290,6 +298,19 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.notifBtn).setOnClickListener { TouchConnection.send("GN") }
 
         themeBtn.setOnClickListener { toggleTheme() }
+
+        findViewById<View?>(R.id.scrollStripBtn)?.setOnClickListener {
+            scrollStripEnabled = !scrollStripEnabled
+            getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                .putBoolean("scroll_strip_enabled", scrollStripEnabled).apply()
+            updateScrollStripVisibility()
+        }
+        scrollStrip?.listener = object : ScrollStripView.Listener {
+            override fun onScrollBy(dyDp: Float) {
+                TouchConnection.send(String.format(Locale.US, "S %.2f 0.00", dyDp))
+            }
+        }
+        updateScrollStripVisibility()
 
         findViewById<Button>(R.id.logBtn).setOnClickListener { showLogDialog() }
         updateController = UpdateController(this, "phone")
@@ -504,9 +525,18 @@ class MainActivity : Activity() {
         imm.hideSoftInputFromWindow(textInput.windowToken, 0)
     }
 
+    private fun updateScrollStripVisibility() {
+        val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+        scrollStripLabel?.text = if (scrollStripEnabled) "侧边滚动条：开" else "侧边滚动条：关"
+        val show = portrait && scrollStripEnabled && !keyboardVisible
+        scrollStrip?.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
     private fun applyKeyboardMode() {
         keyboardPanel.visibility = if (keyboardVisible) View.VISIBLE else View.GONE
         touchpad.visibility = if (keyboardVisible) View.GONE else View.VISIBLE
+        touchpadContainer?.visibility = if (keyboardVisible) View.GONE else View.VISIBLE
+        updateScrollStripVisibility()
         val controlsVisibility = if (keyboardVisible) View.GONE else View.VISIBLE
         systemRow.visibility = controlsVisibility
         keyboardBtn.text = if (keyboardVisible) "收起" else "键盘"
