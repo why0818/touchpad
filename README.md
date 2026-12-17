@@ -1,4 +1,4 @@
-# 智慧触控（TouchpadMouse）v1.2.15
+# 智慧触控（TouchpadMouse）v1.2.16
 
 把华为手机（HarmonyOS 4.2）变成华为平板（MatePad 11）的无线触摸板 / 鼠标。
 标准 Android APK，无需 root。
@@ -45,6 +45,7 @@
 - 应用内更新：手机端与平板端设置区都有「检查更新」按钮，支持 GitHub Release；默认更新源为 `why0818/touchpad`，首次点击即可检查更新，下载并调起系统安装器；长按「检查更新」可修改更新源。
 - 内置运行日志：手机端「连接设置」卡片底部、平板端底部按钮区都有「运行日志」按钮，可一键复制全部日志发给开发者排查问题。
 - 手机端「连接设置」卡片可收起：连接成功后自动收起，点击卡片标题可手动展开/收起。
+- 滚动优化：缓慢滑动也会持续滚动，不再因系统 touch slop 丢弃小位移而需要累积后突然跳一下。
 - 竖屏单手滚动条：手机端竖屏触摸板左右两侧各新增一条纵向滚动区域，覆盖至屏幕左右边界，实际触摸区域比视觉更宽；手指在屏幕边缘滑动即可滚动平板内容而不会移动光标；手柄平滑跟随手指位置，无操作 3 秒后自动向侧边收起隐藏，触摸时重新显示；可在「连接设置」中通过「侧边滚动条：开/关」随时关闭，默认开启。
 - 手机端顶部「键盘」会收起左键/右键和系统功能键等按钮并调出系统输入法；收起系统输入法后自动回到鼠标操作模式。
 - 双指滚动（支持横向与纵向）以当前光标位置为中心注入，滚动效果跟随指针位置。
@@ -84,7 +85,7 @@
 
 ## 使用步骤
 
-1. 手机安装 `apks/TouchpadPhone-v1.2.15.apk`，平板安装 `apks/TouchpadTablet-v1.2.15.apk`。
+1. 手机安装 `apks/TouchpadPhone-v1.2.16.apk`，平板安装 `apks/TouchpadTablet-v1.2.16.apk`。
 2. 两台设备连接同一 Wi-Fi，或**手机开热点、平板连手机热点**（最稳，可避开路由器 AP 隔离）。
 3. 打开平板端 App：
    - 点击「去开启无障碍服务」，在 设置 → 辅助功能 → 无障碍 → 已安装的服务 中开启「触摸板鼠标服务」。
@@ -117,8 +118,8 @@
 TouchpadMouse/
 ├── settings.gradle.kts / build.gradle.kts / gradle.properties
 ├── apks/
-│   ├── TouchpadPhone-v1.2.15.apk    手机端（已编译，可直接安装）
-│   └── TouchpadTablet-v1.2.15.apk   平板端（已编译，可直接安装）
+│   ├── TouchpadPhone-v1.2.16.apk    手机端（已编译，可直接安装）
+│   └── TouchpadTablet-v1.2.16.apk   平板端（已编译，可直接安装）
 ├── phone/
 │   └── src/main/java/com/qoder/touchpad/phone/
 │       ├── MainActivity.kt       连接界面、灵敏度、按键
@@ -143,5 +144,5 @@ TouchpadMouse/
 ./gradlew :phone:assembleDebug :tablet:assembleDebug
 ```
 
-产物位于 `phone/build/outputs/apk/debug/TouchpadPhone-v1.2.15.apk` 和 `tablet/build/outputs/apk/debug/TouchpadTablet-v1.2.15.apk`。
+产物位于 `phone/build/outputs/apk/debug/TouchpadPhone-v1.2.16.apk` 和 `tablet/build/outputs/apk/debug/TouchpadTablet-v1.2.16.apk`。
 也可直接用 Android Studio 打开工程根目录。

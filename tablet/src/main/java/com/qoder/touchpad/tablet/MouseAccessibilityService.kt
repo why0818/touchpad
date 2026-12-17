@@ -89,6 +89,9 @@ class MouseAccessibilityService : AccessibilityService() {
     private var scrollInFlight = false
     private var scrollAccumDp = 0f
     private var scrollAccumXDp = 0f
+    private val scrollTouchSlopPx: Float by lazy {
+        ViewConfiguration.get(this).scaledTouchSlop.toFloat()
+    }
     private var lastZoomAt = 0L
     private var dragHoldUntil = 0L
     private var wakeLock: PowerManager.WakeLock? = null
@@ -782,20 +785,29 @@ class MouseAccessibilityService : AccessibilityService() {
 
     private fun flushScroll() {
         if (scrollInFlight || clickInFlight || dragActive || dragStarted) return
-        if (abs(scrollAccumDp) < 0.3f && abs(scrollAccumXDp) < 0.3f) return
+        if (abs(scrollAccumDp) < 0.12f && abs(scrollAccumXDp) < 0.12f) return
 
         val horizontal = abs(scrollAccumXDp) > abs(scrollAccumDp)
         val accum = if (horizontal) scrollAccumXDp else scrollAccumDp
-        scrollAccumDp = 0f
-        scrollAccumXDp = 0f
-        if (abs(accum) < 0.3f) return
+        if (abs(accum) < 0.12f) return
+
+        val rawDistPx = accum * density * SCROLL_GAIN
+        if (abs(rawDistPx) < 0.2f) return
 
         val distPx = if (horizontal) {
-            (accum * density * SCROLL_GAIN).coerceIn(-screenW * 0.5f, screenW * 0.5f)
+            rawDistPx.coerceIn(-screenW * 0.5f, screenW * 0.5f)
         } else {
-            (accum * density * SCROLL_GAIN).coerceIn(-screenH * 0.5f, screenH * 0.5f)
+            rawDistPx.coerceIn(-screenH * 0.5f, screenH * 0.5f)
         }
-        if (abs(distPx) < 1f) return
+
+        // 只有真正派发手势时才清空累计，避免小位移被反复丢弃。
+        scrollAccumDp = 0f
+        scrollAccumXDp = 0f
+
+        // 系统要等手势越过 touch slop 才开始滚动，这里把手势路径补长一个 slop，
+        // 让缓慢滑动也能持续滚动，不会等到累积较大后突然跳一下。
+        val gestureDir = if (distPx >= 0f) 1f else -1f
+        val gestureDistPx = gestureDir * (abs(distPx) + scrollTouchSlopPx + 1f)
 
         scrollIndicatorActive = true
         scrollIndicatorHorizontal = horizontal
@@ -809,8 +821,8 @@ class MouseAccessibilityService : AccessibilityService() {
         if (horizontal) {
             val startX: Float
             val endX: Float
-            var sx = cursorX - distPx / 2f
-            var ex = cursorX + distPx / 2f
+            var sx = cursorX - gestureDistPx / 2f
+            var ex = cursorX + gestureDistPx / 2f
             if (sx < 0f) {
                 val shift = -sx
                 sx = 0f
@@ -826,8 +838,8 @@ class MouseAccessibilityService : AccessibilityService() {
             path.moveTo(startX, cursorY)
             path.lineTo(endX, cursorY)
         } else {
-            var startY = cursorY - distPx / 2f
-            var endY = cursorY + distPx / 2f
+            var startY = cursorY - gestureDistPx / 2f
+            var endY = cursorY + gestureDistPx / 2f
             if (startY < 0f) {
                 val shift = -startY
                 startY = 0f
@@ -841,7 +853,7 @@ class MouseAccessibilityService : AccessibilityService() {
             path.moveTo(cursorX, startY)
             path.lineTo(cursorX, endY)
         }
-        val duration = (55f + abs(distPx) / density * 0.55f).toLong().coerceIn(55L, 160L)
+        val duration = (60f + abs(gestureDistPx) / density * 0.9f).toLong().coerceIn(60L, 180L)
         val stroke = StrokeDescription(path, 0, duration)
         val ok = dispatchGesture(
             GestureDescription.Builder().addStroke(stroke).build(),
