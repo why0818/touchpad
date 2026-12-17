@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private lateinit var touchpad: TouchpadView
     private var touchpadContainer: View? = null
     private var scrollStrip: ScrollStripView? = null
+    private var scrollStripLeft: ScrollStripView? = null
     private var scrollStripLabel: TextView? = null
     private var scrollStripEnabled = true
 
@@ -247,6 +248,8 @@ class MainActivity : Activity() {
         touchpad = findViewById(R.id.touchpad)
         touchpadContainer = findViewById<View?>(R.id.touchpadContainer)
         scrollStrip = findViewById<ScrollStripView?>(R.id.scrollStrip)
+        scrollStripLeft = findViewById<ScrollStripView?>(R.id.scrollStripLeft)
+        scrollStripLeft?.alignLeft = true
         scrollStripLabel = findViewById<TextView?>(R.id.scrollStripLabel)
         leftPane = findViewById<View?>(R.id.leftPane)
         rightPane = findViewById(R.id.rightPane)
@@ -305,11 +308,13 @@ class MainActivity : Activity() {
                 .putBoolean("scroll_strip_enabled", scrollStripEnabled).apply()
             updateScrollStripVisibility()
         }
-        scrollStrip?.listener = object : ScrollStripView.Listener {
+        val stripListener = object : ScrollStripView.Listener {
             override fun onScrollBy(dyDp: Float) {
                 TouchConnection.send(String.format(Locale.US, "S %.2f 0.00", dyDp))
             }
         }
+        scrollStrip?.listener = stripListener
+        scrollStripLeft?.listener = stripListener
         updateScrollStripVisibility()
 
         findViewById<Button>(R.id.logBtn).setOnClickListener { showLogDialog() }
@@ -529,7 +534,13 @@ class MainActivity : Activity() {
         val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         scrollStripLabel?.text = if (scrollStripEnabled) "侧边滚动条：开" else "侧边滚动条：关"
         val show = portrait && scrollStripEnabled && !keyboardVisible
-        scrollStrip?.visibility = if (show) View.VISIBLE else View.GONE
+        val vis = if (show) View.VISIBLE else View.GONE
+        scrollStrip?.visibility = vis
+        scrollStripLeft?.visibility = vis
+        if (show) {
+            scrollStrip?.wake()
+            scrollStripLeft?.wake()
+        }
     }
 
     private fun applyKeyboardMode() {
