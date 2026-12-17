@@ -348,7 +348,7 @@
 
         <com.qoder.touchpad.phone.ScrollStripView
             android:id="@+id/scrollStrip"
-            android:layout_width="30dp"
+            android:layout_width="36dp"
             android:layout_height="match_parent"
             android:layout_gravity="end" />
     </FrameLayout>

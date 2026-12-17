@@ -1,4 +1,4 @@
-# 智慧触控（TouchpadMouse）v1.2.12
+# 智慧触控（TouchpadMouse）v1.2.13
 
 把华为手机（HarmonyOS 4.2）变成华为平板（MatePad 11）的无线触摸板 / 鼠标。
 标准 Android APK，无需 root。
@@ -84,7 +84,7 @@
 
 ## 使用步骤
 
-1. 手机安装 `apks/TouchpadPhone-v1.2.12.apk`，平板安装 `apks/TouchpadTablet-v1.2.12.apk`。
+1. 手机安装 `apks/TouchpadPhone-v1.2.13.apk`，平板安装 `apks/TouchpadTablet-v1.2.13.apk`。
 2. 两台设备连接同一 Wi-Fi，或**手机开热点、平板连手机热点**（最稳，可避开路由器 AP 隔离）。
 3. 打开平板端 App：
    - 点击「去开启无障碍服务」，在 设置 → 辅助功能 → 无障碍 → 已安装的服务 中开启「触摸板鼠标服务」。
@@ -117,8 +117,8 @@
 TouchpadMouse/
 ├── settings.gradle.kts / build.gradle.kts / gradle.properties
 ├── apks/
-│   ├── TouchpadPhone-v1.2.12.apk    手机端（已编译，可直接安装）
-│   └── TouchpadTablet-v1.2.12.apk   平板端（已编译，可直接安装）
+│   ├── TouchpadPhone-v1.2.13.apk    手机端（已编译，可直接安装）
+│   └── TouchpadTablet-v1.2.13.apk   平板端（已编译，可直接安装）
 ├── phone/
 │   └── src/main/java/com/qoder/touchpad/phone/
 │       ├── MainActivity.kt       连接界面、灵敏度、按键
@@ -143,5 +143,5 @@ TouchpadMouse/
 ./gradlew :phone:assembleDebug :tablet:assembleDebug
 ```
 
-产物位于 `phone/build/outputs/apk/debug/TouchpadPhone-v1.2.12.apk` 和 `tablet/build/outputs/apk/debug/TouchpadTablet-v1.2.12.apk`。
+产物位于 `phone/build/outputs/apk/debug/TouchpadPhone-v1.2.13.apk` 和 `tablet/build/outputs/apk/debug/TouchpadTablet-v1.2.13.apk`。
 也可直接用 Android Studio 打开工程根目录。

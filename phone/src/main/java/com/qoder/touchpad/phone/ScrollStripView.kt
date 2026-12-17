@@ -27,6 +27,7 @@ class ScrollStripView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private var active = false
     private var lastY = 0f
+    private var handleCenterY = -1f
 
     private fun themeColor(attrRes: Int, fallback: Int): Int {
         val tv = TypedValue()
@@ -46,16 +47,24 @@ class ScrollStripView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val rect = RectF()
-    private val margin = 14f * density
-    private val handleHeight = 44f * density
-    private val trackWidth = 6f * density
-    private val handleWidth = 8f * density
+    private val margin = 10f * density
+    private val handleHeight = 56f * density
+    private val trackWidth = 10f * density
+    private val handleWidth = 16f * density
+
+    private fun clampHandle(y: Float): Float {
+        val top = margin + handleHeight / 2f
+        val bottom = height - margin - handleHeight / 2f
+        if (bottom <= top) return height / 2f
+        return y.coerceIn(top, bottom)
+    }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 active = true
                 lastY = event.y
+                handleCenterY = clampHandle(event.y)
                 parent?.requestDisallowInterceptTouchEvent(true)
                 invalidate()
                 return true
@@ -64,9 +73,11 @@ class ScrollStripView @JvmOverloads constructor(
                 if (active) {
                     val dy = event.y - lastY
                     lastY = event.y
+                    handleCenterY = clampHandle(event.y)
                     if (dy != 0f) {
                         listener?.onScrollBy(dy / density)
                     }
+                    invalidate()
                 }
                 return true
             }
@@ -103,7 +114,7 @@ class ScrollStripView @JvmOverloads constructor(
         canvas.drawRoundRect(rect, trackWidth / 2f, trackWidth / 2f, trackPaint)
 
         val half = handleHeight / 2f
-        val cy = height / 2f
+        val cy = if (handleCenterY < 0f) height / 2f else clampHandle(handleCenterY)
         val handleTop = (cy - half).coerceAtLeast(top)
         val handleBottom = (cy + half).coerceAtMost(bottom)
         rect.set(
