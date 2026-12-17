@@ -67,6 +67,7 @@ class MainActivity : Activity() {
     private var layoutTenDone = false
     private var layoutGestureConsuming = false
     private var appliedLayoutKey = -1
+    private var discovering = false
     private var keyboardVisible = false
     private var imeVisible = false
     private var statusMessage = "未连接"
@@ -279,6 +280,7 @@ class MainActivity : Activity() {
         connectBtn.setOnClickListener {
             if (TouchConnection.state != TouchConnection.State.DISCONNECTED) disconnect() else connect()
         }
+        findViewById<Button?>(R.id.discoverBtn)?.setOnClickListener { discoverTablet() }
 
 
         // 系统操作（无障碍手势无法触发系统导航，使用全局动作）
@@ -712,12 +714,32 @@ class MainActivity : Activity() {
         statusText.setTextColor(color)
     }
 
+    private fun discoverTablet() {
+        if (discovering) return
+        discovering = true
+        setStatus("正在搜索同一局域网/热点下的平板…", colorSecondary)
+        Thread {
+            val result = LanDiscovery.discover(TouchClient.DEFAULT_PORT)
+            runOnUiThread {
+                discovering = false
+                if (result != null) {
+                    ipInput.setText(result.host)
+                    portInput.setText(result.port.toString())
+                    updateSettingsSummary()
+                    setStatus("已发现平板 ${result.host}:${result.port}", colorOk)
+                    connect()
+                } else {
+                    setStatus("未找到平板，请确认平板已连接本机热点并开启无障碍服务", colorWarn)
+                }
+            }
+        }.start()
+    }
+
     private fun connect() {
         val host = ipInput.text.toString().trim()
         val port = portInput.text.toString().toIntOrNull()
         if (host.isEmpty()) {
-            setStatus("请输入平板 IP", colorWarn)
-            setSettingsExpanded(true)
+            discoverTablet()
             return
         }
         if (port == null || port !in 1..65535) {

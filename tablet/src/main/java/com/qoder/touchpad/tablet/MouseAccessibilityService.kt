@@ -27,6 +27,8 @@ import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -165,6 +167,10 @@ class MouseAccessibilityService : AccessibilityService() {
     private var serverStopped = false
     private var serverSocket: ServerSocket? = null
     private var serverThread: Thread? = null
+    @Volatile
+    private var discoveryStopped = false
+    private var discoverySocket: DatagramSocket? = null
+    private var discoveryThread: Thread? = null
     @Volatile
     private var activeClient: Socket? = null
 
@@ -347,10 +353,55 @@ class MouseAccessibilityService : AccessibilityService() {
                 AppLog.e("Server", "服务监听异常: ${e.message}", e)
             }
         }, "touchpad-server").also { it.start() }
+        startDiscoveryResponder()
+    }
+
+    /** UDP 广播发现：手机端在同一热点/局域网下搜索平板时返回本机信息 */
+    private fun startDiscoveryResponder() {
+        if (discoveryThread != null) return
+        discoveryStopped = false
+        discoveryThread = Thread({
+            var sock: DatagramSocket? = null
+            try {
+                sock = DatagramSocket(null).apply {
+                    reuseAddress = true
+                    bind(InetSocketAddress(PORT))
+                }
+                discoverySocket = sock
+                val buf = ByteArray(128)
+                while (!discoveryStopped) {
+                    val packet = DatagramPacket(buf, buf.size)
+                    try {
+                        sock.receive(packet)
+                    } catch (_: Exception) {
+                        break
+                    }
+                    val msg = String(packet.data, 0, packet.length, Charsets.UTF_8).trim()
+                    if (msg == "TP_DISCOVER") {
+                        val reply = "TP_TABLET $PORT".toByteArray(Charsets.UTF_8)
+                        try {
+                            sock.send(
+                                DatagramPacket(reply, reply.size, packet.address, packet.port)
+                            )
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                AppLog.w("Server", "发现服务异常: ${e.message}")
+            } finally {
+                try {
+                    sock?.close()
+                } catch (_: Exception) {
+                }
+                if (discoverySocket === sock) discoverySocket = null
+            }
+        }, "touchpad-discovery").also { it.start() }
     }
 
     private fun stopServer() {
         serverStopped = true
+        discoveryStopped = true
         try {
             serverSocket?.close()
         } catch (_: Exception) {
@@ -363,6 +414,13 @@ class MouseAccessibilityService : AccessibilityService() {
         serverSocket = null
         serverThread?.interrupt()
         serverThread = null
+        try {
+            discoverySocket?.close()
+        } catch (_: Exception) {
+        }
+        discoverySocket = null
+        discoveryThread?.interrupt()
+        discoveryThread = null
     }
 
     private fun handleClient(client: Socket) {

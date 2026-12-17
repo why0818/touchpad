@@ -218,6 +218,20 @@
                     android:text="8989"
                     android:textColor="?attr/cTextPrimary"
                     android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/discoverBtn"
+                    android:layout_width="56dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/btn_secondary"
+                    android:minWidth="0dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="搜索"
+                    android:textAllCaps="false"
+                    android:textColor="?attr/cTextPrimary"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
